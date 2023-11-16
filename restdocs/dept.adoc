@@ -1,0 +1,8 @@
+== Dept 部门
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/dept/fuzzy/auto-section.adoc[]
+include::{snippets}/dept/list/auto-section.adoc[]
+include::{snippets}/dept/create/auto-section.adoc[]
+include::{snippets}/dept/update/auto-section.adoc[]
+include::{snippets}/dept/toggle/auto-section.adoc[]

@@ -1,0 +1,5 @@
+== Attachment 附件
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/attachment/upload/auto-section.adoc[]
+include::{snippets}/attachment/download/auto-section.adoc[]

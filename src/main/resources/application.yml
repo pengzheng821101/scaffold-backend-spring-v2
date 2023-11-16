@@ -1,0 +1,45 @@
+server:
+  port: 8080
+  compression:
+    enabled: true
+  servlet:
+    session:
+      timeout: 12H
+spring:
+  servlet:
+    multipart:
+      max-file-size: 128MB
+      max-request-size: 128MB
+      enabled: true
+  datasource:
+    url: jdbc:mysql://localhost/scaffold?useSSL=false&createDatabaseIfNotExist=true&characterEncoding=utf8&serverTimezone=Hongkong
+    username: root
+  messages:
+    basename: i18n/messages
+    encoding: utf-8
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        #        show_sql: false
+        globally_quoted_identifiers: true
+        globally_quoted_identifiers_skip_column_definitions: true
+    database: mysql
+  web:
+    resources:
+      static-locations: file:./dist/
+  mail:
+    host: smtp.qq.com
+    username: 17407633@qq.com
+    password: epnmorbitijtbjad
+    properties:
+      smtp:
+        auth: true
+        starttls:
+          enable: true
+          required: true
+storage:
+  attachment: ./storage/attachment
+  temp: ./storage/temp

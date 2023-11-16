@@ -1,0 +1,36 @@
+[source]
+.exmaple-error-object.json
+----
+{
+  "timestamp": "2018-08-21T17:22:45.443+0000",
+  "status": 400,
+  "error": "Bad Request",
+  "errors": [
+    {
+      "codes": [
+        "error.validation.ObjectDoesNotExist.user.roles",
+        "error.validation.ObjectDoesNotExist.roles",
+        "error.validation.ObjectDoesNotExist.java.util.Set",
+        "error.validation.ObjectDoesNotExist"
+      ],
+      "arguments": [
+        {
+          "id": 1 // <1>
+        }
+      ],
+      "defaultMessage": "target object of id: {id} doesn't exists",
+      "objectName": "User", // <2>
+      "field": "roles", // <3>
+      "rejectedValue": [],
+      "bindingFailure": false,
+      "code": "error.validation.ObjectDoesNotExist" // <4>
+    }
+  ],
+  "message": "Validation failed for object='user'. Error count: 1",
+  "path": "/api/rest/user/"
+}
+----
+<1> arguments for i18n purpose
+<2> the name of object that user is manipulating
+<3> the name of field which contains error
+<4> the unique code for current type of validation error.

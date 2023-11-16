@@ -1,0 +1,4 @@
+== LoginLog 登录日志
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/login-log/query/auto-section.adoc[]

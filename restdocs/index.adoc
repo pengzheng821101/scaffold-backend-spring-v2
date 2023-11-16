@@ -1,0 +1,205 @@
+= 脚手架 后端REST接口文档
+:doctype: book
+:toc: left
+:toclevels: 2
+:sectnums:
+:sectnumlevels: 2
+:sectanchors:
+:sectlinks:
+:icons: font
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+[[overview]]
+= Overview
+
+[[overview-changelogs]]
+== Change Logs
+
+include::changelogs.adoc[]
+
+[[overview-general]]
+== General
+
+[[overview-http-verbs]]
+=== HTTP verbs
+
+An example of static AsciiDoc.
+
+|===
+| Verb | Usage
+
+| `GET`
+| Used to retrieve a resource (idempotent)
+
+| `POST`
+| Used to create a new resource
+
+| `PUT`
+| Used to update an existing resource (idempotent)
+
+| `DELETE`
+| Used to delete an existing resource
+|===
+
+[[overview-pagination]]
+=== Pagination
+
+Spring pagination facilities offer following request parameters:
+
+.Request parameters
+|===
+| Path | Type | Optional | Description
+
+| page
+| Integer
+| false
+| Page you want to retrieve, 0 indexed and defaults to 0.
+
+| size
+| Integer
+| false
+| Size of the page you want to retrieve, defaults to 20.
+
+| sort
+| String
+| false
+| Properties that should be sorted by in the format `property,property(,ASC\|DESC)`.
+Default sort direction is ascending. Use multiple sort parameters if you want to
+switch directions, e.g. `?sort=firstname&sort=lastname,asc`.
+|===
+
+Pagination response has the following structure:
+
+.Response structure
+|===
+| Path | Type | Optional | Description
+
+| content
+| Array[Object]
+| false
+| Actual items.
+
+| totalElements
+| Integer
+| false
+| Total count.
+
+| totalPages
+| Integer
+| false
+| Total pages with current page size.
+
+| last
+| Boolean
+| false
+| If this page is the last one.
+
+| numberOfElements
+| Integer
+| false
+| Actual size of content array (number of items).
+
+| first
+| Boolean
+| false
+| If this page is the first one.
+
+| sort
+| Object
+| true
+| Sort information object.
+
+| size
+| Integer
+| false
+| Requested size of the page.
+
+| number
+| Integer
+| false
+| Page number.
+|===
+
+=== Error Responses
+
+==== Global HTTP Return Codes
+
+[horizontal]
+200:: 操作成功
+400:: 用户输入错误
++
+[horizontal]
+    包含 errors 对象::: 字段验证未通过, 提示用户修正输入
+    不包含 errors 对象::: 传入的数据类型出错, 可能因接口变动导致.
+401:: 用户未登录
+403:: 接口无权
+404:: 访问的对象不存在 或 接口不存在
+
+==== Error Object
+
+这是一个400返回并且包含errors对象的返回样例
+
+include::error-object.adoc[]
+
+=== Cross Site Request Forgery (CSRF) Token
+
+All non-GET requests require CSRF Token, to get csrf token, request like below
+
+include::requests/csrf-request.adoc[]
+
+include::requests/csrf-response.adoc[]
+
+CSRF token can be passed to server via HTTP Header or request parameters.
+
+=== Login
+
+Once you got CSRF Token of current session, a login request can be sent as below:
+
+include::requests/login-request.adoc[]
+
+this request won't return any data.
+if user authenticated successfully,
+`200 OK` will be returned,
+otherwise, will be `401 Unauthorized`
+which means an error occurred during the authentication process.
+
+|===
+|Response Code|Result
+
+|`+200+`
+|Success
+
+|`+401+`
+|Wrong credentials
+
+|`+500+`
+|Server internal error
+
+|===
+
+=== Logout
+
+include::requests/logout-request.adoc[]
+
+|===
+|Response Code|Result
+
+|`+200+`
+|Success. Implementors should redirect the user to login page afterward.
+
+|`+500+`
+|Server internal error
+
+|===
+
+= Resources
+
+include::attachment.adoc[]
+include::dept.adoc[]
+include::role.adoc[]
+include::user.adoc[]
+include::job.adoc[]
+include::online-user.adoc[]
+include::login-log.adoc[]
+include::operate-log.adoc[]
+include::monitor.adoc[]

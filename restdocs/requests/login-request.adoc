@@ -1,0 +1,10 @@
+[source]
+.httpie-request
+----
+$ http --form POST 'http://localhost:8802/api/rest/user/login' \
+    'Cookie:JSESSIONID=DC04209F02F39867C18A0093330000EF' \
+    'X-CSRF-TOKEN:e9553e00-c250-42a4-bb44-971211101393' \
+    'username=sola' \
+    'password=test' \
+    'remember-me=true'
+----

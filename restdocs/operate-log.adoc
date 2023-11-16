@@ -1,0 +1,4 @@
+== OperateLog 操作日志
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/operate-log/query/auto-section.adoc[]

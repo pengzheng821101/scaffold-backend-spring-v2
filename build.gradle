@@ -1,0 +1,172 @@
+import com.bmuschko.gradle.docker.tasks.image.Dockerfile
+import com.bmuschko.gradle.docker.tasks.image.DockerBuildImage
+import com.bmuschko.gradle.docker.tasks.image.DockerPushImage
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '2.4.2'
+    id 'io.spring.dependency-management' version '1.0.10.RELEASE'
+    id 'net.ltgt.apt' version '0.21'
+    id 'io.freefair.lombok' version '5.3.0'
+    id 'org.asciidoctor.convert' version '1.5.8'
+    id 'com.bmuschko.docker-remote-api' version '6.7.0'
+    id 'com.google.cloud.tools.jib' version '3.1.1'
+}
+
+description = 'Scaffold Backend Spring V2'
+group = 'cn.edu.zsc'
+version = '1.0'
+sourceCompatibility = 1.8
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+    maven { url 'https://repo.fuwu178.cn/artifactory/libs' }
+}
+
+configurations {
+    jsondoclet
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-quartz'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'org.springframework.boot:spring-boot-starter-freemarker'
+    implementation 'org.apache.commons:commons-lang3:3.12.0'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-hibernate5'
+    implementation 'org.apache.tika:tika-core:2.3.0'
+    implementation 'org.apache.poi:poi-scratchpad:5.2.2'
+    implementation 'cn.hutool:hutool-all:5.8.3'
+    implementation 'com.github.penggle:kaptcha:2.3.2'
+    implementation 'com.github.oshi:oshi-core:6.1.6'
+    implementation 'com.github.binarywang:weixin-java-open:4.3.5.B'
+    implementation 'eu.bitwalker:UserAgentUtils:1.21'
+    implementation 'com.querydsl:querydsl-core:5.0.0'
+    implementation 'com.querydsl:querydsl-jpa:5.0.0'
+    implementation 'capital.scalable:spring-auto-restdocs-annotations:2.0.11'
+    implementation 'com.github.xiaoymin:knife4j-spring-boot-starter:3.0.3'
+    implementation 'com.samskivert:jmustache:1.15'
+    annotationProcessor 'capital.scalable:spring-auto-restdocs-annotations:2.0.11'
+    annotationProcessor 'javax.annotation:javax.annotation-api:1.3.2'
+    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jpa'
+    annotationProcessor 'org.springframework.boot:spring-boot-starter-data-jpa:2.4.2'
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    runtimeOnly 'mysql:mysql-connector-java'
+    runtimeOnly 'com.h2database:h2'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
+    testImplementation 'capital.scalable:spring-auto-restdocs-core:2.0.11'
+    if (JavaVersion.current() == JavaVersion.VERSION_1_8) {
+        jsondoclet 'capital.scalable:spring-auto-restdocs-json-doclet:2.0.9'
+    } else {
+        jsondoclet 'capital.scalable:spring-auto-restdocs-json-doclet-jdk9:2.0.9'
+    }
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    failOnError = false
+}
+
+// TODO: delombok无法找到QClass
+/*delombok {
+    sourcepath.from(['src/main/java', 'build/generated/sources/annotationProcessor/java'])
+}*/
+
+task jsonDoclet(type: Javadoc) {
+    dependsOn = [compileJava]
+    source = ['src/main/java', 'build/generated/sources/annotationProcessor/java']
+    classpath = sourceSets.main.compileClasspath
+    destinationDir = file('build/generated-javadoc-json')
+    options.docletpath = configurations.jsondoclet.files as List
+    options.doclet = 'capital.scalable.restdocs.jsondoclet.ExtractDocumentationAsJsonDoclet'
+    options.memberLevel = JavadocMemberLevel.PACKAGE
+    options.encoding = 'UTF-8'
+    failOnError = false
+}
+
+test {
+    dependsOn = [jsonDoclet]
+    // enable JUnit Platform (a.k.a. JUnit 5) support
+    excludes = ['**/*IntegrationTest*']
+    useJUnitPlatform()
+    systemProperty 'org.springframework.restdocs.outputDir', file('build/generated-snippets')
+    systemProperty 'org.springframework.restdocs.javadocJsonDir', file('build/generated-javadoc-json')
+}
+
+asciidoctor {
+    dependsOn = [test]
+    sourceDir = file('restdocs')
+    outputDir = file('build/generated-docs')
+    attributes = ['source-highlighter': 'highlightjs', 'snippets': file('build/generated-snippets')]
+    options = [backend: 'html', doctype: 'book']
+}
+
+docker {
+    registryCredentials {
+        url.set('https://repo.fuwu178.cn/v2/')
+        username.set(project.hasProperty('registry_username') ? project.property('registry_username').toString() : '')
+        password.set(project.hasProperty('registry_password') ? project.property('registry_password').toString() : '')
+    }
+}
+
+jib {
+    from {
+        image = 'openjdk:12'
+    }
+    to {
+        image = 'repo.fuwu178.cn/scaffold/${project.name}'
+        tags = ['latest']
+        auth {
+            username = docker.registryCredentials.username.get()
+            password = docker.registryCredentials.password.get()
+        }
+    }
+    container {
+        mainClass = 'cn.edu.zsc.scaffold.ScaffoldApplication'
+        workingDirectory = '/app'
+        ports = ['8080']
+        labels.put('maintainer', 'pengzheng "pengzheng@zsc.edu.cn"')
+    }
+}
+
+task docDockerSyncAsciidoc(type: Sync) {
+    group = 'doc-docker'
+    dependsOn = [asciidoctor]
+    from '${asciidoctor.outputDir}/html5/'
+    into 'build/docker-doc/html'
+}
+
+task docDockerCreateDockerfile(type: Dockerfile) {
+    group = 'doc-docker'
+    dependsOn = [docDockerSyncAsciidoc]
+    destFile.set(file('${buildDir}/docker-doc/Dockerfile'))
+    from 'nginx:1.20.1-alpine'
+    label 'maintainer': 'pengzheng "pengzheng@zsc.edu.cn"'
+    copyFile 'html/', '/usr/share/nginx/html/'
+}
+
+task docDockerBuildImage(type: DockerBuildImage) {
+    group = 'doc-docker'
+    dependsOn = [docDockerCreateDockerfile]
+    inputDir.set(docDockerCreateDockerfile.destFile.getAsFile().get().parentFile)
+    images.add('repo.fuwu178.cn/scaffold/${project.name}-doc:latest')
+}
+
+task docDockerPushImage(type: DockerPushImage) {
+    group = 'doc-docker'
+    dependsOn = [docDockerBuildImage]
+    images.add('repo.fuwu178.cn/scaffold/${project.name}-doc:latest')
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}

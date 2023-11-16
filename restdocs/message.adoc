@@ -1,0 +1,6 @@
+== Bulletin 系统消息
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/message/self-query/auto-section.adoc[]
+include::{snippets}/message/count-unread/auto-section.adoc[]
+include::{snippets}/message/acknowledge/auto-section.adoc[]

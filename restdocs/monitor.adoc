@@ -1,0 +1,4 @@
+== Monitor 监控信息
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/monitor/server/auto-section.adoc[]

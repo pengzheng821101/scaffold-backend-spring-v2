@@ -1,0 +1,24 @@
+[source]
+.http-response
+----
+HTTP/1.1 200
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+Content-Type: application/json;charset=UTF-8
+Date: Thu, 23 Aug 2018 20:38:30 GMT
+Expires: 0
+Pragma: no-cache
+Set-Cookie: JSESSIONID=30E143369853BFE68F93BC96BC662038; Path=/; HttpOnly
+Transfer-Encoding: chunked
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+X-XSS-Protection: 1; mode=block
+
+{
+    "_csrf": {
+        "headerName": "X-CSRF-TOKEN",
+        "parameterName": "_csrf",
+        "token": "ba133d53-10e3-4d76-8518-4329991f59fc"
+    },
+    "user": "anonymousUser"
+}
+----

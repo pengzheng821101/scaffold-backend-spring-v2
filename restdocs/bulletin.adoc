@@ -1,0 +1,14 @@
+== Bulletin 系统公告
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/bulletin/self-detail/auto-section.adoc[]
+include::{snippets}/bulletin/self-query/auto-section.adoc[]
+include::{snippets}/bulletin/detail/auto-section.adoc[]
+include::{snippets}/bulletin/query/auto-section.adoc[]
+include::{snippets}/bulletin/create/auto-section.adoc[]
+include::{snippets}/bulletin/update/auto-section.adoc[]
+include::{snippets}/bulletin/toggle-top/auto-section.adoc[]
+include::{snippets}/bulletin/publish/auto-section.adoc[]
+include::{snippets}/bulletin/close/auto-section.adoc[]
+include::{snippets}/bulletin/delete/auto-section.adoc[]
+
