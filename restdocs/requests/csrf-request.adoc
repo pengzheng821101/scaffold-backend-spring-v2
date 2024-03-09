@@ -1,5 +1,5 @@
 [source]
 .httpie-request
 ----
-http http://localhost:8802/api/rest/user/me
+http http://localhost:8802/api/rest/self/token
 ----

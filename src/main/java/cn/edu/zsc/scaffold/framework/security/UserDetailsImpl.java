@@ -42,7 +42,7 @@ public class UserDetailsImpl implements UserDetails {
             user.identity : identities.stream().findAny().orElseThrow(UserHasNoIdentityException::new);
         return new UserDetailsImpl(
             user.id,
-            user.phone,
+            user.username,
             user.name,
             user.password,
             user.enableState.equals(EnableState.启用),
@@ -51,6 +51,11 @@ public class UserDetailsImpl implements UserDetails {
             identity.role.authorities,
             user.avatar
         );
+    }
+
+    public void setIdentity(Identity identity) {
+        this.identity = identity;
+        this.authorities = identity.role.authorities;
     }
 
     @Override

@@ -5,8 +5,7 @@ import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 
 import java.util.Set;
 
-import static org.apache.commons.lang3.RandomStringUtils.randomAlphabetic;
-import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
+import static org.apache.commons.lang3.RandomStringUtils.*;
 
 /**
  * @author pengzheng
@@ -27,7 +26,7 @@ public final class UserBuilder extends BaseEntityBuilder {
         this.username = randomAlphabetic(5);
         this.name = randomAlphabetic(5);
         this.password = randomAlphabetic(5);
-        this.phone = "139" + randomAlphanumeric(8);
+        this.phone = "139" + randomNumeric(8);
         this.email = randomAlphanumeric(8) + "@" + randomAlphanumeric(6) + ".com";
         this.avatar = randomAlphabetic(40);
         this.remark = randomAlphabetic(5);

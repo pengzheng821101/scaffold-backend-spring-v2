@@ -6,15 +6,17 @@ import cn.edu.zsc.scaffold.module.system.dto.DeptCreateDto;
 import cn.edu.zsc.scaffold.module.system.dto.DeptUpdateDto;
 import cn.edu.zsc.scaffold.module.system.query.DeptQuery;
 import cn.edu.zsc.scaffold.module.system.service.DeptService;
+import cn.edu.zsc.scaffold.module.system.vo.DeptVo;
 import lombok.AllArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 部门Controller
@@ -36,8 +38,8 @@ public class DeptController {
      */
     @GetMapping("all")
     @PreAuthorize("hasAuthority('DEPT_QUERY')")
-    public Collection<Dept> list() {
-        return service.list();
+    public Collection<DeptVo> list() {
+        return service.list().stream().map(DeptVo::from).collect(Collectors.toList());
     }
 
     /**
@@ -49,8 +51,8 @@ public class DeptController {
      */
     @GetMapping("fuzzy")
     @PreAuthorize("hasAnyAuthority('USER_CREATE', 'USER_UPDATE')")
-    public Collection<Dept> fuzzyQuery(DeptQuery query) {
-        return service.list(query);
+    public Collection<DeptVo> fuzzyQuery(DeptQuery query) {
+        return service.list(query).stream().map(DeptVo::from).collect(Collectors.toList());
     }
 
     /**
@@ -61,8 +63,10 @@ public class DeptController {
      */
     @GetMapping
     @PreAuthorize("hasAuthority('DEPT_QUERY')")
-    public Page<Dept> page(DeptQuery query, @PageableDefault(sort = {"parentId"}, direction = Sort.Direction.ASC) Pageable pageable) {
-        return service.page(query, pageable);
+    public Page<DeptVo> page(DeptQuery query, @PageableDefault(sort = {"parentId"}, direction = Sort.Direction.ASC) Pageable pageable) {
+        Page<Dept> page = service.page(query, pageable);
+        List<DeptVo> content = page.getContent().stream().map(DeptVo::from).collect(Collectors.toList());
+        return new PageImpl<>(content, PageRequest.of(page.getNumber(), page.getSize()), page.getTotalElements());
     }
 
     /**
@@ -74,8 +78,8 @@ public class DeptController {
     @PostMapping
     @PreAuthorize("hasAuthority('DEPT_CREATE')")
     @Log(module = "部门", action = Log.Action.新增)
-    public Dept create(@RequestBody DeptCreateDto dto) {
-        return service.create(dto);
+    public DeptVo create(@RequestBody @Valid DeptCreateDto dto) {
+        return DeptVo.from(service.create(dto));
     }
 
     /**
@@ -88,8 +92,8 @@ public class DeptController {
     @PatchMapping("{id}")
     @PreAuthorize("hasAuthority('DEPT_UPDATE')")
     @Log(module = "部门", action = Log.Action.更新)
-    public Dept update(@RequestBody DeptUpdateDto dto, @PathVariable("id") String id) {
-        return service.update(dto, id);
+    public DeptVo update(@RequestBody @Valid DeptUpdateDto dto, @PathVariable("id") String id) {
+        return DeptVo.from(service.update(dto, id));
     }
 
     /**
@@ -101,8 +105,8 @@ public class DeptController {
     @PatchMapping("{id}/toggle")
     @PreAuthorize("hasAuthority('DEPT_DELETE')")
     @Log(module = "部门", action = Log.Action.启用停用)
-    public Dept toggle(@PathVariable("id") String id) {
-        return service.toggle(id);
+    public DeptVo toggle(@PathVariable("id") String id) {
+        return DeptVo.from(service.toggle(id));
     }
 
 }

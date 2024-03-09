@@ -4,6 +4,7 @@ import cn.edu.zsc.scaffold.framework.log.Log;
 import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
 import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
+import cn.edu.zsc.scaffold.module.system.dto.UserUpdatePasswordDto;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
 import cn.edu.zsc.scaffold.module.system.service.UserService;
 import cn.edu.zsc.scaffold.module.system.vo.UserVo;
@@ -14,6 +15,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -60,7 +62,7 @@ public class UserController {
     @PostMapping
     @PreAuthorize("hasAuthority('USER_CREATE')")
     public UserVo create(
-            @RequestBody UserCreateDto dto
+            @RequestBody @Valid UserCreateDto dto
     ) {
         return UserVo.from(service.create(dto));
     }
@@ -76,7 +78,7 @@ public class UserController {
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public UserVo update(
             @PathVariable("id") Long id,
-            @RequestBody UserUpdateDto dto
+            @RequestBody @Valid UserUpdateDto dto
     ) {
         return UserVo.from(service.update(dto, id));
     }
@@ -85,15 +87,15 @@ public class UserController {
      * 更新用户密码 hasAuthority('USER_UPDATE')
      *
      * @param id       ID
-     * @param password 新密码
+     * @param dto 新密码
      */
     @PatchMapping("{id}/update-password")
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public void updatePassword(
-            @PathVariable("id") Long id,
-            @RequestParam String password
+        @PathVariable("id") Long id,
+        @RequestBody @Valid UserUpdatePasswordDto dto
     ) {
-        service.updatePassword(password, id);
+        service.updatePassword(dto, id);
     }
 
     /**

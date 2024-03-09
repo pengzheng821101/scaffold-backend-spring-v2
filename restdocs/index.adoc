@@ -195,6 +195,7 @@ include::requests/logout-request.adoc[]
 = Resources
 
 include::attachment.adoc[]
+include::self.adoc[]
 include::dept.adoc[]
 include::role.adoc[]
 include::user.adoc[]
@@ -203,3 +204,6 @@ include::online-user.adoc[]
 include::login-log.adoc[]
 include::operate-log.adoc[]
 include::monitor.adoc[]
+include::bulletin.adoc[]
+include::message.adoc[]
+

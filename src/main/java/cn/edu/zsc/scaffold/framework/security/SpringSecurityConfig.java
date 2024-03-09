@@ -34,7 +34,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
         "/v3/api-docs/**",
         "/swagger-ui/**",
         "/doc.html",
-        "/api/rest/user/me"
+        "/api/rest/self/token"
     };
 
     private final UserDetailsService userDetailsService;

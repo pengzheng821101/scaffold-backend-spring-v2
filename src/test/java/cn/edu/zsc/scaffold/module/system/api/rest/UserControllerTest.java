@@ -5,6 +5,7 @@ import cn.edu.zsc.scaffold.module.system.domain.*;
 import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
 import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
 import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
+import cn.edu.zsc.scaffold.module.system.dto.UserUpdatePasswordDto;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
 import cn.edu.zsc.scaffold.module.system.service.UserService;
 import org.assertj.core.util.Lists;
@@ -111,15 +112,17 @@ class UserControllerTest extends MockMvcConfigBase {
 
     @Test
     public void updatePassword() throws Exception {
-        doNothing().when(service).updatePassword(user1.password, user1.id);
+        UserUpdatePasswordDto dto = new UserUpdatePasswordDto(user1.password, user1.password);
+            doNothing().when(service).updatePassword(dto, user1.id);
         mockMvc.perform(MockMvcRequestBuilders.patch("/api/rest/user/{id}/update-password", user1.id)
                 .with(csrf().asHeader())
                 .with(user(userDetails))
-                .param("password", user1.password)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto))
             )
             .andExpect(status().isOk())
             .andDo(document("user/update-password"));
-        verify(service).updatePassword(user1.password, user1.id);
+        verify(service).updatePassword(dto, user1.id);
     }
 
     @Test

@@ -1,10 +1,6 @@
 == User 用户
 ifndef::snippets[:snippets: ../build/generated-snippets]
 
-include::{snippets}/user/self-detail/auto-section.adoc[]
-include::{snippets}/user/self-update/auto-section.adoc[]
-include::{snippets}/user/self-update-password/auto-section.adoc[]
-include::{snippets}/user/self-switch-identity/auto-section.adoc[]
 include::{snippets}/user/query/auto-section.adoc[]
 include::{snippets}/user/create/auto-section.adoc[]
 include::{snippets}/user/update/auto-section.adoc[]

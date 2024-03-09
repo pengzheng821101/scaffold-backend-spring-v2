@@ -1,6 +1,16 @@
-== Bulletin 系统消息
+== Message 系统消息
 ifndef::snippets[:snippets: ../build/generated-snippets]
 
+include::{snippets}/message/setting-all/auto-section.adoc[]
+include::{snippets}/message/setting-update/auto-section.adoc[]
+include::{snippets}/message/setting-toggle/auto-section.adoc[]
+include::{snippets}/message/self-detail/auto-section.adoc[]
 include::{snippets}/message/self-query/auto-section.adoc[]
 include::{snippets}/message/count-unread/auto-section.adoc[]
 include::{snippets}/message/acknowledge/auto-section.adoc[]
+include::{snippets}/message/detail/auto-section.adoc[]
+include::{snippets}/message/query/auto-section.adoc[]
+include::{snippets}/message/create/auto-section.adoc[]
+
+
+

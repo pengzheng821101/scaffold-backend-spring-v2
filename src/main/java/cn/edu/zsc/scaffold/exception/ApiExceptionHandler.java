@@ -5,10 +5,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author pengzheng
@@ -52,6 +55,19 @@ public class ApiExceptionHandler {
         logger.error("ApiException: {}", ex.getMessage());
         return new ResponseEntity<>(new ExceptionResult(ex.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR.value(), LocalDateTime.now()),
             HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+    @ExceptionHandler(value = {MethodArgumentNotValidException.class})
+    public ResponseEntity<Object> handleException(MethodArgumentNotValidException ex) {
+        List<FieldError> bindingResult = ex.getBindingResult().getFieldErrors();
+        StringBuilder message = new StringBuilder();
+        for(FieldError fieldError: bindingResult){
+            logger.error("Invalid {} value submitted for {}",
+                fieldError.getRejectedValue(), fieldError.getField());
+            message.append(fieldError.getDefaultMessage()).append(";");
+        }
+        return new ResponseEntity<>(new ExceptionResult(message.toString(), HttpStatus.BAD_REQUEST.value(), LocalDateTime.now()),
+            HttpStatus.BAD_REQUEST);
     }
 
 }

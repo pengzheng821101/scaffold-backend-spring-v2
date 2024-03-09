@@ -16,6 +16,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.Map;
 
 /**
@@ -72,7 +73,7 @@ public class JobController {
     @PostMapping
     @PreAuthorize("hasAuthority('JOB_CREATE')")
     public Job create(
-        @RequestBody JobDto dto
+        @RequestBody @Valid JobDto dto
     ) {
         return service.create(dto);
     }
@@ -88,7 +89,7 @@ public class JobController {
     @PreAuthorize("hasAuthority('JOB_UPDATE')")
     public Job update(
         @PathVariable("id") Long id,
-        @RequestBody JobDto dto
+        @RequestBody @Valid JobDto dto
     ) {
         return service.update(dto, id);
     }

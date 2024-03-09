@@ -97,7 +97,6 @@ class SelfServiceTest {
         SelfUpdateDto dto = new SelfUpdateDto(randomAlphabetic(8), "139" + randomAlphanumeric(8), randomAlphanumeric(8) + "@" + randomAlphanumeric(6) + ".com", randomAlphabetic(40));
         User self = service.update(userDetails, dto);
         assertEquals(self.email, dto.email);
-
     }
 
     @Test

@@ -14,11 +14,12 @@ X-Frame-Options: DENY
 X-XSS-Protection: 1; mode=block
 
 {
-    "_csrf": {
+    "me": "anonymousUser",
+    "timeout": 43200,
+    "csrf": {
         "headerName": "X-CSRF-TOKEN",
-        "parameterName": "_csrf",
-        "token": "ba133d53-10e3-4d76-8518-4329991f59fc"
-    },
-    "user": "anonymousUser"
+        "token": "6fd9004d-37f3-47f9-8cd6-4cdab8d6d38c",
+        "parameterName": "_csrf"
+    }
 }
 ----

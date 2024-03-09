@@ -61,8 +61,8 @@ class UserMessageControllerTest extends MockMvcConfigBase {
     void selfDetail() throws Exception {
         when(service.detail(any())).thenReturn(userMessage1);
         mockMvc.perform(get("/api/rest/message/self/{message-id}", userMessage1.message.id)
-            .with(user(userDetails))
-        )
+                .with(user(userDetails))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/self-detail"));
         verify(service).detail(any());
@@ -75,8 +75,8 @@ class UserMessageControllerTest extends MockMvcConfigBase {
         Page<UserMessage> page = new PageImpl<>(userMessages, pageable, 2);
         when(service.page(any(), any())).thenReturn(page);
         mockMvc.perform(get("/api/rest/message/self")
-            .with(user(userDetails))
-        )
+                .with(user(userDetails))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/self-query"));
         verify(service).page(any(), any());
@@ -86,8 +86,8 @@ class UserMessageControllerTest extends MockMvcConfigBase {
     void countUnread() throws Exception {
         when(service.countUnread(any())).thenReturn(1);
         mockMvc.perform(get("/api/rest/message/count-unread")
-            .with(user(userDetails))
-        )
+                .with(user(userDetails))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/count-unread"));
         verify(service).countUnread(any());
@@ -98,11 +98,11 @@ class UserMessageControllerTest extends MockMvcConfigBase {
         Set<Long> messageIds = Sets.newLinkedHashSet(userMessage1.id.messageId);
         when(service.markAsRead(any(), any())).thenReturn(1);
         mockMvc.perform(patch("/api/rest/message/acknowledge")
-            .with(csrf().asHeader())
-            .with(user(userDetails))
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(new MessageQuery(messageIds)))
-        )
+                .with(csrf().asHeader())
+                .with(user(userDetails))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new MessageQuery(messageIds)))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/acknowledge"));
         verify(service).markAsRead(any(), any());
@@ -112,9 +112,9 @@ class UserMessageControllerTest extends MockMvcConfigBase {
     void detail() throws Exception {
         when(service.detail(any())).thenReturn(userMessage1);
         mockMvc.perform(get("/api/rest/message/{user-id}/{message-id}",
-            userMessage1.user.id, userMessage1.message.id)
-            .with(user(userDetails))
-        )
+                userMessage1.user.id, userMessage1.message.id)
+                .with(user(userDetails))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/detail"));
         verify(service).detail(any());
@@ -127,8 +127,8 @@ class UserMessageControllerTest extends MockMvcConfigBase {
         Page<UserMessage> page = new PageImpl<>(userMessages, pageable, 2);
         when(service.page(any(), any())).thenReturn(page);
         mockMvc.perform(get("/api/rest/message")
-            .with(user(userDetails))
-        )
+                .with(user(userDetails))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/query"));
         verify(service).page(any(), any());
@@ -143,21 +143,14 @@ class UserMessageControllerTest extends MockMvcConfigBase {
             message.title, message.content, attachmentIds);
         when(service.createByAdmin(any())).thenReturn(Lists.list(userMessage1));
         mockMvc.perform(post("/api/rest/message")
-            .with(csrf().asHeader())
-            .with(user(userDetails))
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
-        )
+                .with(csrf().asHeader())
+                .with(user(userDetails))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto))
+            )
             .andExpect(status().isOk())
             .andDo(document("message/create"));
         verify(service).createByAdmin(any());
     }
 
-    @Test
-    void getSetting() {
-    }
-
-    @Test
-    void saveSetting() {
-    }
 }

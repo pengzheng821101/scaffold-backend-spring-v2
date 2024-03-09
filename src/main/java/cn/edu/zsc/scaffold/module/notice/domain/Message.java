@@ -65,7 +65,7 @@ public class Message extends BaseEntity {
     public String content;
 
     @RestdocsNotExpanded
-    @OneToMany
+    @ManyToMany
     @Fetch(FetchMode.SUBSELECT)
     @OrderBy("uploadAt ASC")
     public List<Attachment> attachments;

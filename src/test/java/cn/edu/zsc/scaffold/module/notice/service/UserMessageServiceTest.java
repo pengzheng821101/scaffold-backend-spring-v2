@@ -62,6 +62,20 @@ class UserMessageServiceTest extends BaseServiceTest {
     }
 
     @Test
+    void updateTemplate() {
+        MessageSettingDto dto = new MessageSettingDto(true, false, "{{ keyName }}", "test");
+        MessageSetting setting = settingService.update(dto, MessageType.测试);
+        Assertions.assertEquals(dto.template, setting.template);
+    }
+
+    @Test
+    void toggleTemplate() {
+        boolean disabled = settingService.getOne(MessageType.测试).disabled;
+        MessageSetting updated = settingService.toggle(MessageType.测试);
+        Assertions.assertNotEquals(disabled, updated.disabled);
+    }
+
+    @Test
     void detail() {
         UserMessage.Id id = new UserMessage.Id(userMessage1.user.id, userMessage1.message.id);
         UserMessage userMessage = service.detail(id);

@@ -23,7 +23,8 @@ import java.util.Set;
 @NoArgsConstructor
 @Setter
 @Getter
-@JsonIgnoreProperties({"username", "password", "phone", "email", "avatar", "enableState", "identity", "identities"})
+@JsonIgnoreProperties({"createAt", "updateAt", "openId", "username", "password", "phone", "email", "avatar",
+    "enableState", "remark", "identity", "identities"})
 @Entity
 @Table(indexes = {@Index(columnList = "updateAt"), @Index(columnList = "enableState")})
 public class User extends BaseEntity {

@@ -2,6 +2,7 @@ package cn.edu.zsc.scaffold.module.system.domain;
 
 import cn.edu.zsc.scaffold.module.common.domain.BaseEntity;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Setter
 @Getter
+@JsonIgnoreProperties({"createAt", "updateAt", "type", "dataScope", "enableState", "deptType", "authorities", "remark"})
 @Entity
 @Table(indexes = {@Index(columnList = "updateAt")})
 public class Role extends BaseEntity {

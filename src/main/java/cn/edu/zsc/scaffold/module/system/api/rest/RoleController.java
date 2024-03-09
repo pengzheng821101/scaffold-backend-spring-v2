@@ -4,11 +4,15 @@ import cn.edu.zsc.scaffold.framework.log.Log;
 import cn.edu.zsc.scaffold.module.system.domain.Role;
 import cn.edu.zsc.scaffold.module.system.dto.RoleDto;
 import cn.edu.zsc.scaffold.module.system.service.RoleService;
+import cn.edu.zsc.scaffold.module.system.vo.DeptVo;
+import cn.edu.zsc.scaffold.module.system.vo.RoleVo;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 /**
  * 角色Controller
@@ -29,8 +33,8 @@ public class RoleController {
      */
     @GetMapping("all")
     @PreAuthorize("hasAuthority('ROLE_QUERY')")
-    public Collection<Role> list() {
-        return service.list();
+    public Collection<RoleVo> list() {
+        return service.list().stream().map(RoleVo::from).collect(Collectors.toList());
     }
 
     /**
@@ -42,10 +46,10 @@ public class RoleController {
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_CREATE')")
     @Log(module = "角色", action = Log.Action.新增)
-    public Role create(
-        @RequestBody RoleDto dto
+    public RoleVo create(
+        @RequestBody @Valid RoleDto dto
     ) {
-        return service.create(dto);
+        return RoleVo.from(service.create(dto));
     }
 
     /**
@@ -58,12 +62,12 @@ public class RoleController {
     @PatchMapping("/{id}")
     @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     @Log(module = "角色", action = Log.Action.更新)
-    public Role update(
-        @RequestBody RoleDto dto,
+    public RoleVo update(
+        @RequestBody @Valid RoleDto dto,
         @PathVariable("id") Long id
 
     ) {
-        return service.update(dto, id);
+        return RoleVo.from(service.update(dto, id));
     }
 
     /**
@@ -75,10 +79,10 @@ public class RoleController {
     @PatchMapping("{id}/toggle")
     @PreAuthorize("hasAuthority('ROLE_DELETE')")
     @Log(module = "角色", action = Log.Action.启用停用)
-    public Role toggle(
+    public RoleVo toggle(
         @PathVariable("id") Long id
     ) {
-        return service.toggle(id);
+        return RoleVo.from(service.toggle(id));
     }
 
 }

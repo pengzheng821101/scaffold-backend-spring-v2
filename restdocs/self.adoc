@@ -1,0 +1,13 @@
+== Self 个人信息管理
+ifndef::snippets[:snippets: ../build/generated-snippets]
+
+include::{snippets}/self/detail/auto-section.adoc[]
+include::{snippets}/self/update/auto-section.adoc[]
+include::{snippets}/self/update-password/auto-section.adoc[]
+include::{snippets}/self/switch-identity/auto-section.adoc[]
+
+
+
+
+
+

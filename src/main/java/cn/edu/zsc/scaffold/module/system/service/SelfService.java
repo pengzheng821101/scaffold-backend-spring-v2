@@ -8,15 +8,19 @@ import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
 import cn.edu.zsc.scaffold.module.system.dto.SelfUpdateDto;
 import cn.edu.zsc.scaffold.module.system.dto.SelfUpdatePasswordDto;
+import cn.edu.zsc.scaffold.module.system.repo.UserRepo;
 import lombok.AllArgsConstructor;
+import org.hibernate.Hibernate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 用户Service
@@ -28,6 +32,7 @@ import java.util.Set;
 public class SelfService {
 
     private final UserService userService;
+    private final UserRepo userRepo;
     private final PasswordEncoder passwordEncoder;
 
     /**

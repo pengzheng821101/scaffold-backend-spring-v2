@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
  */
 abstract public class CacheTreeService<ENTITY extends TreeEntity, REPO extends TreeRepo<ENTITY, String>> extends BaseService<ENTITY, String, REPO> {
 
-    protected final Map<String, ENTITY> map = new HashMap<>();
+    protected final Map<String, ENTITY> map = new TreeMap<>();
 
     @Override
     public boolean existsById(String id) {
@@ -128,7 +128,7 @@ abstract public class CacheTreeService<ENTITY extends TreeEntity, REPO extends T
      * @return 子树节点集合
      */
     protected Set<ENTITY> subSet(ENTITY entity) {
-        Set<ENTITY> set = new HashSet<>();
+        Set<ENTITY> set = new TreeSet<>();
         if (entity == null) return set;
         Stack<String> stack = new Stack<>();
         stack.push(entity.id);
@@ -145,7 +145,7 @@ abstract public class CacheTreeService<ENTITY extends TreeEntity, REPO extends T
     }
 
     protected Set<ENTITY> sibling(ENTITY entity) {
-        Set<ENTITY> set = new HashSet<>();
+        Set<ENTITY> set = new TreeSet<>();
         if (entity == null || entity.parentId == null || !map.containsKey(entity.parentId)) return set;
         return map.get(entity.parentId).childIds.stream().map(map::get).collect(Collectors.toSet());
     }

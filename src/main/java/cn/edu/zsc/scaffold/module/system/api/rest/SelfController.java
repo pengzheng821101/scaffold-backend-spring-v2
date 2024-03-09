@@ -13,6 +13,7 @@ import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpSession;
+import javax.validation.Valid;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -73,7 +74,7 @@ public class SelfController {
     @PatchMapping
     public UserVo update(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
-            @RequestBody SelfUpdateDto dto
+            @RequestBody @Valid SelfUpdateDto dto
     ) {
         return UserVo.from(service.update(userDetails, dto));
     }
@@ -87,7 +88,7 @@ public class SelfController {
     @PatchMapping("update-password")
     public void updatePassword(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
-            @RequestBody SelfUpdatePasswordDto dto
+            @RequestBody @Valid SelfUpdatePasswordDto dto
     ) {
         service.updatePassword(userDetails, dto);
     }
@@ -104,11 +105,11 @@ public class SelfController {
     public Map<String, Object> switchIdentity(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
             CsrfToken csrfToken,
-            @RequestBody IdentityDto dto
+            @RequestBody @Valid IdentityDto dto
     ) {
         service.switchIdentity(userDetails, dto);
         Map<String, Object> map = new LinkedHashMap<>();
-        map.put("user", userDetails);
+        map.put("me", userDetails);
         map.put("csrf", csrfToken);
         return map;
     }

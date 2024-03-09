@@ -22,12 +22,22 @@ public class MessageSettingController {
 
     private final MessageSettingService service;
 
+    /**
+     * 获取所有的系统消息设置
+     * @return 系统消息设置列表
+     */
     @GetMapping("/all")
     @PreAuthorize("hasAuthority('MESSAGE_SETTING_QUERY')")
     public Collection<MessageSetting> all() {
         return service.list();
     }
 
+    /**
+     * 更新系统消息设置
+     * @param dto 表单数据
+     * @param id 系统消息设置ID，类型为：系统消息类型
+     * @return 系统消息设置
+     */
     @PatchMapping("/{id}")
     @PreAuthorize("hasAuthority('MESSAGE_SETTING_UPDATE')")
     public MessageSetting update(
@@ -37,6 +47,11 @@ public class MessageSettingController {
         return service.update(dto, id);
     }
 
+    /**
+     * 切换系统消息设置状态
+     * @param id 系统消息设置ID，类型为：系统消息类型
+     * @return 系统消息设置
+     */
     @PatchMapping("{id}/toggle")
     @PreAuthorize("hasAuthority('MESSAGE_SETTING_TOGGLE')")
     public MessageSetting toggle(

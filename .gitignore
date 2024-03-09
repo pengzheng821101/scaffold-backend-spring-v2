@@ -32,7 +32,7 @@ out/
 .vscode/
 
 ### 附件和临时文件存储 ###
-storage/
+/storage
 
 ### 前后端一起测试时，前端资源目录 ###
 dist/

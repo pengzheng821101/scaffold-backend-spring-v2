@@ -65,7 +65,7 @@ public enum Authority implements GrantedAuthority {
     MONITOR_QUERY,
 
     /**
-     * 公告管理
+     * 系统公告
      */
     BULLETIN_QUERY,
     BULLETIN_CREATE,
@@ -75,8 +75,11 @@ public enum Authority implements GrantedAuthority {
     BULLETIN_DELETE,
 
     /**
-     * 用户消息
+     * 系统消息
      */
+    MESSAGE_SETTING_QUERY,
+    MESSAGE_SETTING_UPDATE,
+    MESSAGE_SETTING_TOGGLE,
     MESSAGE_QUERY,
     MESSAGE_CREATE,
     MESSAGE_SETTING;

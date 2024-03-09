@@ -2,6 +2,7 @@ package cn.edu.zsc.scaffold.module.system.domain;
 
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.common.domain.TreeEntity;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,6 +15,7 @@ import javax.persistence.*;
  */
 @Setter
 @Getter
+@JsonIgnoreProperties({"parentId", "createAt", "updateAt", "type", "enableState", "principal", "phone", "remark"})
 @Entity
 @Table(indexes = @Index(columnList = "parentId"))
 public class Dept extends TreeEntity {

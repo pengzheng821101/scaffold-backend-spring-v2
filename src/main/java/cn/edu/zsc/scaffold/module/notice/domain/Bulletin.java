@@ -98,7 +98,7 @@ public class Bulletin extends BaseEntity {
      * 附件列表
      */
     @RestdocsNotExpanded
-    @OneToMany
+    @ManyToMany
     @Fetch(FetchMode.SUBSELECT)
     @OrderBy("uploadAt ASC")
     public List<Attachment> attachments;

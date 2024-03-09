@@ -3,6 +3,8 @@ package cn.edu.zsc.scaffold.module.system.service;
 import cn.edu.zsc.scaffold.exception.ConstraintException;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.common.service.CacheBaseService;
+import cn.edu.zsc.scaffold.module.notice.domain.MessagePayload;
+import cn.edu.zsc.scaffold.module.notice.service.UserMessageService;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
 import cn.edu.zsc.scaffold.module.system.domain.Identity;
 import cn.edu.zsc.scaffold.module.system.domain.Role;
@@ -10,16 +12,21 @@ import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
 import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
 import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
+import cn.edu.zsc.scaffold.module.system.dto.UserUpdatePasswordDto;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
 import cn.edu.zsc.scaffold.module.system.repo.UserRepo;
+import cn.hutool.core.date.DateUtil;
 import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -35,13 +42,15 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     private final PasswordEncoder passwordEncoder;
     private final DeptService deptService;
     private final RoleService roleService;
+    private final UserMessageService messageService;
 
     public UserService(UserRepo repo, PasswordEncoder passwordEncoder, DeptService deptService,
-                       RoleService roleService) {
+                       RoleService roleService, @Lazy UserMessageService messageService) {
         this.repo = repo;
         this.passwordEncoder = passwordEncoder;
         this.deptService = deptService;
         this.roleService = roleService;
+        this.messageService = messageService;
     }
 
     /**
@@ -53,6 +62,12 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     public Identity identityFrom(IdentityDto dto) {
         Role role = roleService.getOne(dto.roleId);
         Dept dept = deptService.getOne(dto.deptId);
+        if(role.enableState == EnableState.停用) {
+            throw new ConstraintException("角色ID", dto.roleId, "该角色已停用");
+        }
+        if(dept.enableState == EnableState.停用) {
+            throw new ConstraintException("部门ID", dto.deptId, "该部门已停用");
+        }
         return role.deptType.equals(dept.type) ? new Identity(dept, role) : null;
     }
 
@@ -140,14 +155,18 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     /**
      * 更新用户密码
      *
-     * @param password 新密码
-     * @param id       更新用户ID
+     * @param dto 新密码表单数据
+     * @param id  更新用户ID
      */
-    public void updatePassword(String password, Long id) {
+    public void updatePassword(UserUpdatePasswordDto dto, Long id) {
+        if (!dto.password.equals(dto.passwordRepeat)) {
+            throw new ConstraintException("新密码与确认密码不一致");
+        }
         User user = getOne(id);
-        user.setPassword(passwordEncoder.encode(password));
+        user.setPassword(passwordEncoder.encode(dto.password));
         save(user);
-        // TODO：发送重置密码的消息
+        MessagePayload.ResetPassword payload = new MessagePayload.ResetPassword(user.name, DateUtil.now());
+        messageService.createBySystem(user, payload);
     }
 
     /**

@@ -42,12 +42,12 @@ class DeptControllerTest extends MockMvcConfigBase {
 
     @BeforeAll
     public static void setUp() {
-        dept1 = DeptBuilder.aDept("#", null).build();
-        dept2 = DeptBuilder.aDept("#01", "#").build();
+        dept1 = DeptBuilder.aDept("#01", "#").name("dept1").build();
+        dept2 = DeptBuilder.aDept("#02", "#").name("dept2").build();
     }
 
     @Test
-    void all() throws Exception {
+    void list() throws Exception {
         List<Dept> list = Lists.newArrayList(dept1, dept2);
         when(service.list()).thenReturn(list);
         mockMvc.perform(get("/api/rest/dept/all").with(user(userDetails))).andExpect(status().isOk()).andDo(document("dept/all"));
@@ -68,7 +68,7 @@ class DeptControllerTest extends MockMvcConfigBase {
         PageRequest pageable = PageRequest.of(0, 10, Sort.Direction.ASC, "parentId");
         Page<Dept> page = new PageImpl<>(list, pageable, 2);
         when(service.page(any(), any())).thenReturn(page);
-        mockMvc.perform(get("/api/rest/dept").with(user(userDetails)).param("enableState", EnableState.启用.name())).andExpect(status().isOk()).andDo(document("dept/query"));
+        mockMvc.perform(get("/api/rest/dept").with(user(userDetails)).param("enableState", EnableState.启用.name())).andExpect(status().isOk()).andDo(document("dept/page"));
         verify(service).page(any(), any());
     }
 
