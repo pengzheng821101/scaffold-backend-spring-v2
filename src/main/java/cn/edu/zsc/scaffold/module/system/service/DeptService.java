@@ -4,10 +4,10 @@ import cn.edu.zsc.scaffold.exception.ConstraintException;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.common.service.CacheTreeService;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
-import cn.edu.zsc.scaffold.module.system.dto.DeptCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.DeptUpdateDto;
 import cn.edu.zsc.scaffold.module.system.query.DeptQuery;
 import cn.edu.zsc.scaffold.module.system.repo.DeptRepo;
+import cn.edu.zsc.scaffold.module.system.req.DeptCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.DeptUpdateReq;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -51,25 +51,25 @@ public class DeptService extends CacheTreeService<Dept, DeptRepo> {
     /**
      * 新增部门，需校验部门编号
      *
-     * @param dto 新增部门表单数据
+     * @param req 新增部门表单数据
      * @return 被新增的部门
      */
-    public Dept create(DeptCreateDto dto) {
-        if (existsById(dto.id)) {
-            throw new ConstraintException("部门编号", dto.id, "部门编号已存在");
+    public Dept create(DeptCreateReq req) {
+        if (existsById(req.id)) {
+            throw new ConstraintException("部门编号", req.id, "部门编号已存在");
         }
-        if (!existsById(dto.parentId)) {
-            throw new ConstraintException("父部门编号", dto.parentId, "父部门编号不存在");
+        if (!existsById(req.parentId)) {
+            throw new ConstraintException("父部门编号", req.parentId, "父部门编号不存在");
         }
-        if (dto.parentId.startsWith(dto.id)) {
-            throw new ConstraintException("部门编号", dto.id, "部门编号不符合命名规则，请以父部门编号作为前缀");
+        if (req.parentId.startsWith(req.id)) {
+            throw new ConstraintException("部门编号", req.id, "部门编号不符合命名规则，请以父部门编号作为前缀");
         }
 
         Dept dept = new Dept();
-        BeanUtils.copyProperties(dto, dept);
+        BeanUtils.copyProperties(req, dept);
         sibling(dept).forEach(node -> {
-            if(node.name.equals(dto.name)) {
-                throw new ConstraintException("部门名称", dto.name, "部门名称不符合命名规则，已存在同名同级的部门");
+            if(node.name.equals(req.name)) {
+                throw new ConstraintException("部门名称", req.name, "部门名称不符合命名规则，已存在同名同级的部门");
             }
         });
         return save(dept);
@@ -78,18 +78,18 @@ public class DeptService extends CacheTreeService<Dept, DeptRepo> {
     /**
      * 更新管理部门
      *
-     * @param dto 更新部门表单数据
+     * @param req 更新部门表单数据
      * @param id  部门id
      * @return 被更新的部门
      */
-    public Dept update(DeptUpdateDto dto, String id) {
+    public Dept update(DeptUpdateReq req, String id) {
         Dept dept = getOne(id);
         sibling(dept).forEach(node -> {
-            if(!node.id.equals(id) && node.name.equals(dto.name)) {
-                throw new ConstraintException("部门名称", dto.name, "部门名称不符合命名规则，已存在同名同级的部门");
+            if(!node.id.equals(id) && node.name.equals(req.name)) {
+                throw new ConstraintException("部门名称", req.name, "部门名称不符合命名规则，已存在同名同级的部门");
             }
         });
-        BeanUtils.copyProperties(dto, dept);
+        BeanUtils.copyProperties(req, dept);
         return save(dept);
     }
 

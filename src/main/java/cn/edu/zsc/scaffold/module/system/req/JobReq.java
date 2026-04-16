@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.system.dto;
+package cn.edu.zsc.scaffold.module.system.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,14 +7,14 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
- * 调度任务Dto
+ * 调度任务Req
  *
  * @author pengzheng
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class JobDto {
+public class JobReq {
 
     /**
      * 任务名称

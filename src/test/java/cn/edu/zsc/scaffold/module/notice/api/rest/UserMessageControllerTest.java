@@ -4,7 +4,7 @@ import cn.edu.zsc.scaffold.MockMvcConfigBase;
 import cn.edu.zsc.scaffold.module.notice.domain.Message;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageBuilder;
 import cn.edu.zsc.scaffold.module.notice.domain.UserMessage;
-import cn.edu.zsc.scaffold.module.notice.dto.UserMessageDto;
+import cn.edu.zsc.scaffold.module.notice.req.UserMessageReq;
 import cn.edu.zsc.scaffold.module.notice.query.MessageQuery;
 import cn.edu.zsc.scaffold.module.notice.service.UserMessageService;
 import cn.edu.zsc.scaffold.module.system.domain.Attachment;
@@ -139,14 +139,14 @@ class UserMessageControllerTest extends MockMvcConfigBase {
         Message message = userMessage1.message;
         Set<Long> userIds = Sets.newLinkedHashSet(userMessage1.user.id);
         Set<String> attachmentIds = message.attachments.stream().map(Attachment::getId).collect(Collectors.toSet());
-        UserMessageDto dto = new UserMessageDto(userIds, message.type, message.email, message.sms, message.html,
+        UserMessageReq req = new UserMessageReq(userIds, message.type, message.email, message.sms, message.html,
             message.title, message.content, attachmentIds);
         when(service.createByAdmin(any())).thenReturn(Lists.list(userMessage1));
         mockMvc.perform(post("/api/rest/message")
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("message/create"));

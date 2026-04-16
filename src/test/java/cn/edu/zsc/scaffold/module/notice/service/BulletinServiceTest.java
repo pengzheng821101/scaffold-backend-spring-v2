@@ -4,7 +4,7 @@ import cn.edu.zsc.scaffold.BaseServiceTest;
 import cn.edu.zsc.scaffold.exception.StateException;
 import cn.edu.zsc.scaffold.module.notice.domain.Bulletin;
 import cn.edu.zsc.scaffold.module.notice.domain.BulletinBuilder;
-import cn.edu.zsc.scaffold.module.notice.dto.BulletinDto;
+import cn.edu.zsc.scaffold.module.notice.req.BulletinReq;
 import cn.edu.zsc.scaffold.module.notice.query.BulletinQuery;
 import cn.edu.zsc.scaffold.module.notice.repo.BulletinRepo;
 import org.junit.jupiter.api.AfterEach;
@@ -66,21 +66,21 @@ class BulletinServiceTest extends BaseServiceTest {
 
     @Test
     void create() {
-        BulletinDto dto = new BulletinDto("title1", false, "content1", "remark...", null);
-        Bulletin bulletin = service.create(userDetails, dto);
+        BulletinReq req = new BulletinReq("title1", false, "content1", "remark...", null);
+        Bulletin bulletin = service.create(userDetails, req);
         assertEquals(bulletin.getEditUser().id, userDetails.id);
-        assertEquals(bulletin.content, dto.content);
+        assertEquals(bulletin.content, req.content);
         assertEquals(bulletin.state, Bulletin.State.编辑中);
     }
 
     @Test
     void update() {
-        BulletinDto dto = new BulletinDto("title1", false, "content1", "remark...", null);
-        Bulletin bulletin = service.update(userDetails, dto, bulletin1.id);
+        BulletinReq req = new BulletinReq("title1", false, "content1", "remark...", null);
+        Bulletin bulletin = service.update(userDetails, req, bulletin1.id);
         assertEquals(bulletin.getEditUser().id, userDetails.id);
-        assertEquals(bulletin.content, dto.content);
+        assertEquals(bulletin.content, req.content);
         assertEquals(bulletin.state, Bulletin.State.编辑中);
-        assertThrows(StateException.class, () -> service.update(userDetails, dto, bulletin2.id));
+        assertThrows(StateException.class, () -> service.update(userDetails, req, bulletin2.id));
     }
 
     @Test

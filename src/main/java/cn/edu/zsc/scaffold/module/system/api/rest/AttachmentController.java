@@ -1,9 +1,7 @@
 package cn.edu.zsc.scaffold.module.system.api.rest;
 
-import cn.edu.zsc.scaffold.framework.storage.exception.StorageException;
 import cn.edu.zsc.scaffold.module.system.domain.Attachment;
 import cn.edu.zsc.scaffold.module.system.service.AttachmentService;
-import com.google.common.base.Charsets;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
@@ -12,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * 附件Controller
@@ -34,18 +32,11 @@ public class AttachmentController {
      * @return 附件信息
      */
     @PostMapping()
-    public Attachment upload(
-        @RequestParam(required = false) Attachment.Type type,
-        @RequestParam("file") MultipartFile file
-    ) {
-        try {
-            if (type == null) {
-                type = Attachment.Type.其他;
-            }
-            return service.store(type, file);
-        } catch (IOException e) {
-            throw new StorageException("文件上传出错");
+    public Attachment upload(@RequestParam(required = false) Attachment.Type type, @RequestParam("file") MultipartFile file) {
+        if (type == null) {
+            type = Attachment.Type.其他;
         }
+        return service.store(type, file);
     }
 
     /**
@@ -55,16 +46,11 @@ public class AttachmentController {
      * @return 附件文件内容
      */
     @GetMapping("{id}")
-    public ResponseEntity<Resource> download(
-        @PathVariable("id") String id
-    ) {
+    public ResponseEntity<Resource> download(@PathVariable("id") String id) {
         Attachment.Wrapper wrapper = service.loadAsWrapper(id);
         if (wrapper.attachment.filename != null) {
-            ContentDisposition contentDisposition = ContentDisposition.builder("attachment").filename(wrapper.attachment.filename, Charsets.UTF_8).build();
-            return ResponseEntity.ok().
-                header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition.toString()).
-                header(HttpHeaders.CONTENT_TYPE, wrapper.attachment.mimeType).
-                body(wrapper.resource);
+            ContentDisposition contentDisposition = ContentDisposition.builder("attachment").filename(wrapper.attachment.filename, StandardCharsets.UTF_8).build();
+            return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition.toString()).header(HttpHeaders.CONTENT_TYPE, wrapper.attachment.mimeType).body(wrapper.resource);
         }
         return ResponseEntity.ok(wrapper.resource);
     }

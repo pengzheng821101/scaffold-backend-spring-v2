@@ -66,7 +66,7 @@ public class LogAspect {
             getUserInfo(operateLog);
             HttpServletRequest request = RequestUtil.getRequest();
             operateLog.url = request.getRequestURI();
-            if (operateLog.action == Log.Action.删除) {
+            if (operateLog.action == Log.Action.删除 || operateLog.action == Log.Action.查询) {
                 operateLog.params = objectMapper.writeValueAsString(result);
             } else {
                 operateLog.params = requestParamsToString(request);

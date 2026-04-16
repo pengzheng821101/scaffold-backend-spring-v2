@@ -3,7 +3,7 @@ package cn.edu.zsc.scaffold.module.notice.api.rest;
 import cn.edu.zsc.scaffold.MockMvcConfigBase;
 import cn.edu.zsc.scaffold.module.notice.domain.Bulletin;
 import cn.edu.zsc.scaffold.module.notice.domain.BulletinBuilder;
-import cn.edu.zsc.scaffold.module.notice.dto.BulletinDto;
+import cn.edu.zsc.scaffold.module.notice.req.BulletinReq;
 import cn.edu.zsc.scaffold.module.notice.service.BulletinService;
 import cn.edu.zsc.scaffold.module.system.domain.Attachment;
 import cn.edu.zsc.scaffold.module.system.domain.AttachmentBuilder;
@@ -109,14 +109,14 @@ class BulletinControllerTest extends MockMvcConfigBase {
 
     @Test
     void create() throws Exception {
-        BulletinDto dto = new BulletinDto(bulletin1.title, bulletin1.top, bulletin1.content,
+        BulletinReq req = new BulletinReq(bulletin1.title, bulletin1.top, bulletin1.content,
             bulletin1.remark, null);
         when(service.create(any(), any())).thenReturn(bulletin1);
         mockMvc.perform(post("/api/rest/bulletin")
             .with(csrf().asHeader())
             .with(user(userDetails))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
+            .content(objectMapper.writeValueAsString(req))
         )
             .andExpect(status().isOk())
             .andDo(document("bulletin/create"));
@@ -125,14 +125,14 @@ class BulletinControllerTest extends MockMvcConfigBase {
 
     @Test
     void update() throws Exception {
-        BulletinDto dto = new BulletinDto(bulletin1.title, bulletin1.top, bulletin1.content,
+        BulletinReq req = new BulletinReq(bulletin1.title, bulletin1.top, bulletin1.content,
             bulletin1.remark, null);
         when(service.update(any(), any(), any())).thenReturn(bulletin1);
         mockMvc.perform(patch("/api/rest/bulletin/{id}", bulletin1.id)
             .with(csrf().asHeader())
             .with(user(userDetails))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
+            .content(objectMapper.writeValueAsString(req))
         )
             .andExpect(status().isOk())
             .andDo(document("bulletin/update"));

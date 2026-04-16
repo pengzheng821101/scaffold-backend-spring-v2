@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.notice.dto;
+package cn.edu.zsc.scaffold.module.notice.req;
 
 import cn.edu.zsc.scaffold.module.notice.domain.MessageType;
 import lombok.AllArgsConstructor;
@@ -16,7 +16,7 @@ import java.util.Set;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserMessageDto {
+public class UserMessageReq {
 
     /**
      * 用户ID集合

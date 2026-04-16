@@ -3,8 +3,8 @@ package cn.edu.zsc.scaffold.module.notice.service;
 import cn.edu.zsc.scaffold.module.common.service.CacheEnumService;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageSetting;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageType;
-import cn.edu.zsc.scaffold.module.notice.dto.MessageSettingDto;
 import cn.edu.zsc.scaffold.module.notice.repo.MessageSettingRepo;
+import cn.edu.zsc.scaffold.module.notice.req.MessageSettingReq;
 import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.Template;
 import org.springframework.beans.BeanUtils;
@@ -58,13 +58,13 @@ public class MessageSettingService extends CacheEnumService<MessageSetting, Mess
     /**
      * 更新系统默认消息设置
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @param id  系统消息类型
      * @return 系统消息设置
      */
-    public MessageSetting update(MessageSettingDto dto, MessageType id) {
+    public MessageSetting update(MessageSettingReq req, MessageType id) {
         MessageSetting setting = getOne(id);
-        BeanUtils.copyProperties(dto, setting);
+        BeanUtils.copyProperties(req, setting);
         return save(setting);
     }
 

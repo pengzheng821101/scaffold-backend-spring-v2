@@ -3,9 +3,9 @@ package cn.edu.zsc.scaffold.module.system.api.rest;
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.system.domain.Job;
 import cn.edu.zsc.scaffold.module.system.domain.JobLog;
-import cn.edu.zsc.scaffold.module.system.dto.JobDto;
 import cn.edu.zsc.scaffold.module.system.query.JobLogQuery;
 import cn.edu.zsc.scaffold.module.system.query.JobQuery;
+import cn.edu.zsc.scaffold.module.system.req.JobReq;
 import cn.edu.zsc.scaffold.module.system.service.JobService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -67,31 +67,31 @@ public class JobController {
     /**
      * 创建任务 hasAuthority('JOB_CREATE')
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 新建的任务
      */
     @PostMapping
     @PreAuthorize("hasAuthority('JOB_CREATE')")
     public Job create(
-        @RequestBody @Valid JobDto dto
+        @RequestBody @Valid JobReq req
     ) {
-        return service.create(dto);
+        return service.create(req);
     }
 
     /**
      * 更新任务 hasAuthority('JOB_UPDATE')
      *
      * @param id  ID
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 更新后的任务
      */
     @PatchMapping("/{id}")
     @PreAuthorize("hasAuthority('JOB_UPDATE')")
     public Job update(
         @PathVariable("id") Long id,
-        @RequestBody @Valid JobDto dto
+        @RequestBody @Valid JobReq req
     ) {
-        return service.update(dto, id);
+        return service.update(req, id);
     }
 
     /**

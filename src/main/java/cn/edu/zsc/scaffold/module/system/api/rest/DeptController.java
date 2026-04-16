@@ -2,9 +2,9 @@ package cn.edu.zsc.scaffold.module.system.api.rest;
 
 import cn.edu.zsc.scaffold.framework.log.Log;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
-import cn.edu.zsc.scaffold.module.system.dto.DeptCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.DeptUpdateDto;
 import cn.edu.zsc.scaffold.module.system.query.DeptQuery;
+import cn.edu.zsc.scaffold.module.system.req.DeptCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.DeptUpdateReq;
 import cn.edu.zsc.scaffold.module.system.service.DeptService;
 import cn.edu.zsc.scaffold.module.system.vo.DeptVo;
 import lombok.AllArgsConstructor;
@@ -72,28 +72,28 @@ public class DeptController {
     /**
      * 新建部门 hasAuthority('DEPT_CREATE')
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return Dept 新建的管理部门
      */
     @PostMapping
     @PreAuthorize("hasAuthority('DEPT_CREATE')")
     @Log(module = "部门", action = Log.Action.新增)
-    public DeptVo create(@RequestBody @Valid DeptCreateDto dto) {
-        return DeptVo.from(service.create(dto));
+    public DeptVo create(@RequestBody @Valid DeptCreateReq req) {
+        return DeptVo.from(service.create(req));
     }
 
     /**
      * 更新部门 hasAuthority('DEPT_UPDATE')
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @param id  ID
      * @return Dept 更新后的部门
      */
     @PatchMapping("{id}")
     @PreAuthorize("hasAuthority('DEPT_UPDATE')")
     @Log(module = "部门", action = Log.Action.更新)
-    public DeptVo update(@RequestBody @Valid DeptUpdateDto dto, @PathVariable("id") String id) {
-        return DeptVo.from(service.update(dto, id));
+    public DeptVo update(@RequestBody @Valid DeptUpdateReq req, @PathVariable("id") String id) {
+        return DeptVo.from(service.update(req, id));
     }
 
     /**

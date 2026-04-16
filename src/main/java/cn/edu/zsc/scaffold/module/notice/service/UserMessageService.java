@@ -8,10 +8,10 @@ import cn.edu.zsc.scaffold.module.notice.domain.Message;
 import cn.edu.zsc.scaffold.module.notice.domain.MessagePayload;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageSetting;
 import cn.edu.zsc.scaffold.module.notice.domain.UserMessage;
-import cn.edu.zsc.scaffold.module.notice.dto.UserMessageDto;
 import cn.edu.zsc.scaffold.module.notice.query.UserMessageQuery;
 import cn.edu.zsc.scaffold.module.notice.repo.MessageRepo;
 import cn.edu.zsc.scaffold.module.notice.repo.UserMessageRepo;
+import cn.edu.zsc.scaffold.module.notice.req.UserMessageReq;
 import cn.edu.zsc.scaffold.module.system.domain.Attachment;
 import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.system.service.AttachmentService;
@@ -85,14 +85,14 @@ public class UserMessageService extends BaseService<UserMessage, UserMessage.Id,
     /**
      * 管理员手动创建用户消息并发送
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 创建的用户消息列表
      */
-    public List<UserMessage> createByAdmin(UserMessageDto dto) {
-        Set<User> users = dto.userIds.stream().map(userService::getOne).collect(Collectors.toSet());
-        List<Attachment> attachments = attachmentService.findAllById(dto.attachmentIds);
-        Message message = messageRepo.save(new Message(dto.type, false, dto.email, dto.sms, dto.html,
-            dto.title, dto.content, attachments));
+    public List<UserMessage> createByAdmin(UserMessageReq req) {
+        Set<User> users = req.userIds.stream().map(userService::getOne).collect(Collectors.toSet());
+        List<Attachment> attachments = attachmentService.findAllById(req.attachmentIds);
+        Message message = messageRepo.save(new Message(req.type, false, req.email, req.sms, req.html,
+            req.title, req.content, attachments));
         Set<UserMessage> userMessages = users.stream().map(user ->
             new UserMessage(user, message, false, null)).collect(Collectors.toSet());
         send(users, message);

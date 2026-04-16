@@ -3,8 +3,8 @@ package cn.edu.zsc.scaffold.module.notice.service;
 import cn.edu.zsc.scaffold.BaseServiceTest;
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.notice.domain.*;
-import cn.edu.zsc.scaffold.module.notice.dto.MessageSettingDto;
-import cn.edu.zsc.scaffold.module.notice.dto.UserMessageDto;
+import cn.edu.zsc.scaffold.module.notice.req.MessageSettingReq;
+import cn.edu.zsc.scaffold.module.notice.req.UserMessageReq;
 import cn.edu.zsc.scaffold.module.notice.query.UserMessageQuery;
 import cn.edu.zsc.scaffold.module.notice.repo.MessageRepo;
 import cn.edu.zsc.scaffold.module.notice.repo.MessageSettingRepo;
@@ -63,9 +63,9 @@ class UserMessageServiceTest extends BaseServiceTest {
 
     @Test
     void updateTemplate() {
-        MessageSettingDto dto = new MessageSettingDto(true, false, "{{ keyName }}", "test");
-        MessageSetting setting = settingService.update(dto, MessageType.测试);
-        Assertions.assertEquals(dto.template, setting.template);
+        MessageSettingReq req = new MessageSettingReq(true, false, "{{ keyName }}", "test");
+        MessageSetting setting = settingService.update(req, MessageType.测试);
+        Assertions.assertEquals(req.template, setting.template);
     }
 
     @Test
@@ -93,11 +93,11 @@ class UserMessageServiceTest extends BaseServiceTest {
     @Test
     void createByAdmin() {
         Set<Long> userIds = Sets.newLinkedHashSet(user1.id, user2.id);
-        UserMessageDto dto = new UserMessageDto(userIds, MessageType.测试, false, false, false, "test", "test", null);
-        List<UserMessage> list = service.createByAdmin(dto);
+        UserMessageReq req = new UserMessageReq(userIds, MessageType.测试, false, false, false, "test", "test", null);
+        List<UserMessage> list = service.createByAdmin(req);
         assertEquals(2, list.size());
         UserMessage userMessage = list.get(0);
-        assertEquals(dto.title, userMessage.message.title);
+        assertEquals(req.title, userMessage.message.title);
         assertFalse(userMessage.message.system);
     }
 
@@ -105,15 +105,16 @@ class UserMessageServiceTest extends BaseServiceTest {
     void createBySystem() {
         MessageSetting setting = settingService.toggle(MessageType.重置密码);
         assertTrue(setting.disabled);
-        MessagePayload messagePayload = new MessagePayload.ResetPassword(user1.name, LocalDateTimeUtil.formatNormal(LocalDateTime.now()));
+        LocalDateTime now = LocalDateTime.now();
+        MessagePayload messagePayload = new MessagePayload.ResetPassword(user1.name, LocalDateTimeUtil.formatNormal(now));
         UserMessage userMessage = service.createBySystem(user1, messagePayload);
         assertNull(userMessage);
         setting = settingService.toggle(MessageType.重置密码);
         assertFalse(setting.disabled);
-        MessageSettingDto settingDto = new MessageSettingDto(false, false, "用户{{name}}，您的密码已于{{time}}重置，请使用新密码登陆!", "管理员重置密码");
-        setting = settingService.update(settingDto, MessageType.重置密码);
+        MessageSettingReq settingReq = new MessageSettingReq(false, false, "用户{{name}}，您的密码已于{{time}}重置，请使用新密码登陆!", "管理员重置密码");
+        setting = settingService.update(settingReq, MessageType.重置密码);
         userMessage = service.createBySystem(user1, messagePayload);
-        assertEquals("用户"+user1.name+"，您的密码已于"+ LocalDateTimeUtil.formatNormal(LocalDateTime.now()) + "重置，请使用新密码登陆!", userMessage.message.content);
+        assertEquals("用户"+user1.name+"，您的密码已于"+ LocalDateTimeUtil.formatNormal(now) + "重置，请使用新密码登陆!", userMessage.message.content);
         assertEquals(setting.email, userMessage.message.email);
         assertEquals(messagePayload.type, userMessage.message.type);
         assertTrue(userMessage.message.system);

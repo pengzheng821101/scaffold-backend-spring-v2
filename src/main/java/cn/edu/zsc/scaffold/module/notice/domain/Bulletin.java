@@ -1,10 +1,10 @@
 package cn.edu.zsc.scaffold.module.notice.domain;
 
 import capital.scalable.restdocs.jackson.RestdocsNotExpanded;
-import cn.edu.zsc.scaffold.module.common.domain.IState;
-import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.common.domain.BaseEntity;
+import cn.edu.zsc.scaffold.module.common.domain.IState;
 import cn.edu.zsc.scaffold.module.system.domain.Attachment;
+import cn.edu.zsc.scaffold.module.system.domain.User;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

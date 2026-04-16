@@ -22,6 +22,8 @@ import java.time.LocalDateTime;
 @Entity
 public class Attachment implements Serializable {
 
+    private static final String PREFIX = "/api/rest/attachment/";
+
     /**
      * ID，用文件和文件名的SHA-1值生成
      */
@@ -64,16 +66,16 @@ public class Attachment implements Serializable {
         this.mimeType = mimeType;
         this.type = type;
         this.uploadAt = uploadAt;
-        this.url = "/api/rest/attachment/" + id;
+        this.url = PREFIX + id;
     }
 
     public void setId(String id) {
         this.id = id;
-        this.url = "/api/rest/attachment/" + id;
+        this.url = PREFIX + id;
     }
 
     public String getUrl() {
-        return "/api/rest/attachment/" + id;
+        return PREFIX + id;
     }
 
     /**

@@ -1,10 +1,8 @@
 package cn.edu.zsc.scaffold.module.system.api.rest;
 
 import cn.edu.zsc.scaffold.framework.log.Log;
-import cn.edu.zsc.scaffold.module.system.domain.Role;
-import cn.edu.zsc.scaffold.module.system.dto.RoleDto;
+import cn.edu.zsc.scaffold.module.system.req.RoleReq;
 import cn.edu.zsc.scaffold.module.system.service.RoleService;
-import cn.edu.zsc.scaffold.module.system.vo.DeptVo;
 import cn.edu.zsc.scaffold.module.system.vo.RoleVo;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -40,22 +38,22 @@ public class RoleController {
     /**
      * 新建自定义角色 hasAuthority('ROLE_CREATE')
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return Role 新建的自定义角色
      */
     @PostMapping
     @PreAuthorize("hasAuthority('ROLE_CREATE')")
     @Log(module = "角色", action = Log.Action.新增)
     public RoleVo create(
-        @RequestBody @Valid RoleDto dto
+        @RequestBody @Valid RoleReq req
     ) {
-        return RoleVo.from(service.create(dto));
+        return RoleVo.from(service.create(req));
     }
 
     /**
      * 更新角色 hasAuthority('ROLE_UPDATE')
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @param id  ID
      * @return Role 更新后的角色
      */
@@ -63,11 +61,11 @@ public class RoleController {
     @PreAuthorize("hasAuthority('ROLE_UPDATE')")
     @Log(module = "角色", action = Log.Action.更新)
     public RoleVo update(
-        @RequestBody @Valid RoleDto dto,
+        @RequestBody @Valid RoleReq req,
         @PathVariable("id") Long id
 
     ) {
-        return RoleVo.from(service.update(dto, id));
+        return RoleVo.from(service.update(req, id));
     }
 
     /**

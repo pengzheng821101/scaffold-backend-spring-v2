@@ -59,17 +59,20 @@ public interface UserRepo extends BaseRepo<User, Long> {
         return page(predicate, pageable);
     }
 
-    @EntityGraph(attributePaths = {"identity.dept", "identity.role.authorities"})
-    Optional<User> findByPhone(String phone);
-
-    @EntityGraph(attributePaths = {"identity.dept", "identity.role.authorities"})
-    Optional<User> findByUsername(String username);
+    Boolean existsByUsername(String username);
 
     Boolean existsByPhone(String phone);
 
     Boolean existsByEmail(String email);
 
-    Boolean existsByUsername(String username);
+    @EntityGraph(attributePaths = {"identity.dept", "identity.role.authorities"})
+    Optional<User> findByUsername(String username);
+
+    @EntityGraph(attributePaths = {"identity.dept", "identity.role.authorities"})
+    Optional<User> findByPhone(String phone);
+
+    @EntityGraph(attributePaths = {"identity.dept", "identity.role.authorities"})
+    Optional<User> findByEmail(String email);
 
     @Modifying
     @Query(value = "update User u set u.identity.dept = :#{#identity.dept}, " +

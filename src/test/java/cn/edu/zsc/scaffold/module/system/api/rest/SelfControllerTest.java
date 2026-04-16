@@ -1,26 +1,12 @@
 package cn.edu.zsc.scaffold.module.system.api.rest;
 
 import cn.edu.zsc.scaffold.MockMvcConfigBase;
-import cn.edu.zsc.scaffold.module.system.domain.*;
-import cn.edu.zsc.scaffold.module.system.dto.*;
-import cn.edu.zsc.scaffold.module.system.query.UserQuery;
+import cn.edu.zsc.scaffold.module.system.req.*;
 import cn.edu.zsc.scaffold.module.system.service.SelfService;
-import cn.edu.zsc.scaffold.module.system.service.UserService;
-import org.assertj.core.util.Lists;
-import org.assertj.core.util.Sets;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import java.util.List;
-import java.util.Set;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.document;
@@ -53,46 +39,46 @@ class SelfControllerTest extends MockMvcConfigBase {
 
     @Test
     public void update() throws Exception {
-        SelfUpdateDto dto = new SelfUpdateDto(user.name, user.phone, user.email, user.avatar);
-        when(service.update(userDetails, dto)).thenReturn(user);
+        SelfUpdateReq req = new SelfUpdateReq(user.name, user.phone, user.email, user.avatar);
+        when(service.update(userDetails, req)).thenReturn(user);
         mockMvc.perform(patch("/api/rest/self")
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("self/update"));
-        verify(service).update(userDetails, dto);
+        verify(service).update(userDetails, req);
     }
 
     @Test
     public void updatePassword() throws Exception {
-        SelfUpdatePasswordDto dto = new SelfUpdatePasswordDto(user.password, user.password, user.password);
-        doNothing().when(service).updatePassword(userDetails, dto);
+        SelfUpdatePasswordReq req = new SelfUpdatePasswordReq(user.password, user.password, user.password);
+        doNothing().when(service).updatePassword(userDetails, req);
         mockMvc.perform(patch("/api/rest/self/update-password")
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("self/update-password"));
-        verify(service).updatePassword(userDetails, dto);
+        verify(service).updatePassword(userDetails, req);
     }
 
     @Test
     public void switchIdentity() throws Exception {
-        IdentityDto dto = new IdentityDto(user.identity.dept.id, user.identity.role.id);
-        doNothing().when(service).switchIdentity(userDetails, dto);
+        IdentityReq req = new IdentityReq(user.identity.dept.id, user.identity.role.id);
+        doNothing().when(service).switchIdentity(userDetails, req);
         mockMvc.perform(patch("/api/rest/self/switch-identity")
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("self/switch-identity"));
-        verify(service).switchIdentity(userDetails, dto);
+        verify(service).switchIdentity(userDetails, req);
     }
 }

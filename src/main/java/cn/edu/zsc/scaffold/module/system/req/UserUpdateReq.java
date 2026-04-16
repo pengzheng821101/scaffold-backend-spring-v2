@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.system.dto;
+package cn.edu.zsc.scaffold.module.system.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,14 +11,14 @@ import javax.validation.constraints.Pattern;
 import java.util.Set;
 
 /**
- * 用户更新Dto
+ * 用户更新Req
  *
  * @author pengzheng
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserUpdateDto {
+public class UserUpdateReq {
 
     /**
      * 用户名，工号
@@ -54,7 +54,7 @@ public class UserUpdateDto {
      * 用户身份集合
      */
     @NotEmpty(message = "用户身份集合不能为空")
-    public Set<IdentityDto> identities;
+    public Set<IdentityReq> identities;
 
     /**
      * 备注说明

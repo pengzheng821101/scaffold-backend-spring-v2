@@ -18,6 +18,7 @@ public @interface Log {
      * 枚举：操作类型
      */
     enum Action {
+        查询,
         新增,
         更新,
         启用停用,

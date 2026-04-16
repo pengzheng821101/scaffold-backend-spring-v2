@@ -2,9 +2,9 @@ package cn.edu.zsc.scaffold.module.notice.api.rest;
 
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.notice.domain.UserMessage;
-import cn.edu.zsc.scaffold.module.notice.dto.UserMessageDto;
 import cn.edu.zsc.scaffold.module.notice.query.MessageQuery;
 import cn.edu.zsc.scaffold.module.notice.query.UserMessageQuery;
+import cn.edu.zsc.scaffold.module.notice.req.UserMessageReq;
 import cn.edu.zsc.scaffold.module.notice.service.UserMessageService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -134,15 +134,15 @@ public class UserMessageController {
     /**
      * 管理员手动创建消息
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 消息列表
      */
     @PostMapping
     @PreAuthorize("hasAuthority('MESSAGE_CREATE')")
     public List<UserMessage> create(
-            @RequestBody UserMessageDto dto
+            @RequestBody UserMessageReq req
     ) {
-        return service.createByAdmin(dto);
+        return service.createByAdmin(req);
     }
 
 }

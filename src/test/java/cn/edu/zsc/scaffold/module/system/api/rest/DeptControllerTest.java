@@ -4,8 +4,8 @@ import cn.edu.zsc.scaffold.MockMvcConfigBase;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
 import cn.edu.zsc.scaffold.module.system.domain.DeptBuilder;
-import cn.edu.zsc.scaffold.module.system.dto.DeptCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.DeptUpdateDto;
+import cn.edu.zsc.scaffold.module.system.req.DeptCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.DeptUpdateReq;
 import cn.edu.zsc.scaffold.module.system.service.DeptService;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeAll;
@@ -74,18 +74,18 @@ class DeptControllerTest extends MockMvcConfigBase {
 
     @Test
     void create() throws Exception {
-        DeptCreateDto dto = new DeptCreateDto(dept1.id, dept1.parentId, dept1.name, dept1.type, dept1.principal, dept1.phone, dept1.remark);
-        when(service.create(dto)).thenReturn(dept1);
-        mockMvc.perform(post("/api/rest/dept").with(csrf().asHeader()).with(user(userDetails)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isOk()).andDo(document("dept/create"));
-        verify(service).create(dto);
+        DeptCreateReq req = new DeptCreateReq(dept1.id, dept1.parentId, dept1.name, dept1.type, dept1.principal, dept1.phone, dept1.remark);
+        when(service.create(req)).thenReturn(dept1);
+        mockMvc.perform(post("/api/rest/dept").with(csrf().asHeader()).with(user(userDetails)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(req))).andExpect(status().isOk()).andDo(document("dept/create"));
+        verify(service).create(req);
     }
 
     @Test
     void update() throws Exception {
-        DeptUpdateDto dto = new DeptUpdateDto(dept1.name, dept1.type, dept1.principal, dept1.phone, dept1.remark);
-        when(service.update(dto, dept1.id)).thenReturn(dept1);
-        mockMvc.perform(MockMvcRequestBuilders.patch("/api/rest/dept/{id}", dept1.id).with(csrf().asHeader()).with(user(userDetails)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(dto))).andExpect(status().isOk()).andDo(document("dept/update"));
-        verify(service).update(dto, dept1.id);
+        DeptUpdateReq req = new DeptUpdateReq(dept1.name, dept1.type, dept1.principal, dept1.phone, dept1.remark);
+        when(service.update(req, dept1.id)).thenReturn(dept1);
+        mockMvc.perform(MockMvcRequestBuilders.patch("/api/rest/dept/{id}", dept1.id).with(csrf().asHeader()).with(user(userDetails)).contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(req))).andExpect(status().isOk()).andDo(document("dept/update"));
+        verify(service).update(req, dept1.id);
     }
 
     @Test

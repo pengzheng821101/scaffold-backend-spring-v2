@@ -1,5 +1,6 @@
 package cn.edu.zsc.scaffold.module.common.service;
 
+import cn.edu.zsc.scaffold.exception.ApiException;
 import cn.edu.zsc.scaffold.exception.NotExistException;
 import cn.edu.zsc.scaffold.module.common.repo.BaseRepo;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,9 +12,9 @@ import java.util.Optional;
  * @author pengzheng
  */
 @Transactional
-abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>> {
+public abstract class BaseService<E, I, R extends BaseRepo<E, I>> {
 
-    protected REPO repo;
+    protected R repo;
 
     /**
      * 是否存在
@@ -21,7 +22,7 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @param id 对象ID
      * @return 是否存在boolean
      */
-    public boolean existsById(ID id) {
+    public boolean existsById(I id) {
         return repo.existsById(id);
     }
 
@@ -31,7 +32,7 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @param id id
      * @return ENTITY
      */
-    public ENTITY getOne(ID id) {
+    public E getOne(I id) {
         return repo.findById(id).orElseThrow(NotExistException::new);
     }
 
@@ -41,7 +42,7 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @param id id
      * @return Optional
      */
-    public Optional<ENTITY> findById(ID id) {
+    public Optional<E> findById(I id) {
         return repo.findById(id);
     }
 
@@ -51,7 +52,7 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @param entity 要保存的对象
      * @return 保存后的对象
      */
-    public ENTITY save(ENTITY entity) {
+    public E save(E entity) {
         return repo.save(entity);
     }
 
@@ -60,7 +61,7 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      *
      * @param entity 删除的对象
      */
-    public ENTITY delete(ENTITY entity) {
+    public E delete(E entity) {
         repo.delete(entity);
         return entity;
     }
@@ -70,8 +71,8 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      *
      * @param id 要删除的ID
      */
-    public ENTITY deleteById(ID id) {
-        ENTITY entity = getOne(id);
+    public E deleteById(I id) {
+        E entity = getOne(id);
         repo.delete(entity);
         return entity;
     }
@@ -82,8 +83,8 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @return 泛型类Class对象
      */
     @SuppressWarnings("unchecked")
-    protected Class<ENTITY> getEntityClass() {
-        return (Class<ENTITY>) ((ParameterizedType) getClass()
+    protected Class<E> getEntityClass() {
+        return (Class<E>) ((ParameterizedType) getClass()
             .getGenericSuperclass()).getActualTypeArguments()[0];
     }
 
@@ -94,8 +95,8 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @return 泛型类Class对象
      */
     @SuppressWarnings("unchecked")
-    protected Class<ENTITY> getEntityClass(int index) {
-        return (Class<ENTITY>) ((ParameterizedType) getClass()
+    protected Class<E> getEntityClass(int index) {
+        return (Class<E>) ((ParameterizedType) getClass()
             .getGenericSuperclass()).getActualTypeArguments()[index];
     }
 
@@ -105,8 +106,8 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @return 泛型类Class对象
      */
     @SuppressWarnings("unchecked")
-    protected Class<ID> getIdClass() {
-        return (Class<ID>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[1];
+    protected Class<I> getIdClass() {
+        return (Class<I>) ((ParameterizedType) getClass().getGenericSuperclass()).getActualTypeArguments()[1];
     }
 
     /**
@@ -114,11 +115,11 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      *
      * @return 新建泛型类对象
      */
-    public ENTITY newObject() {
+    public E newObject() {
         try {
             return getEntityClass().getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException e) {
-            throw new RuntimeException(e);
+            throw new ApiException(e);
         }
     }
 
@@ -128,11 +129,11 @@ abstract public class BaseService<ENTITY, ID, REPO extends BaseRepo<ENTITY, ID>>
      * @param index 泛型类的下标序号
      * @return 新建指定的泛型类对象
      */
-    protected ENTITY newObject(int index) {
+    protected E newObject(int index) {
         try {
             return getEntityClass(index).getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException e) {
-            throw new RuntimeException(e);
+            throw new ApiException(e);
         }
     }
 }

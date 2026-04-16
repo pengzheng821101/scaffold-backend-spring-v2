@@ -5,11 +5,11 @@ import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.common.service.BaseService;
 import cn.edu.zsc.scaffold.module.system.domain.Job;
 import cn.edu.zsc.scaffold.module.system.domain.JobLog;
-import cn.edu.zsc.scaffold.module.system.dto.JobDto;
 import cn.edu.zsc.scaffold.module.system.query.JobLogQuery;
 import cn.edu.zsc.scaffold.module.system.query.JobQuery;
 import cn.edu.zsc.scaffold.module.system.repo.JobLogRepo;
 import cn.edu.zsc.scaffold.module.system.repo.JobRepo;
+import cn.edu.zsc.scaffold.module.system.req.JobReq;
 import cn.edu.zsc.scaffold.schedule.ScheduleUtils;
 import org.quartz.CronTrigger;
 import org.quartz.Scheduler;
@@ -70,12 +70,12 @@ public class JobService extends BaseService<Job, Long, JobRepo> {
     /**
      * 新建任务
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 新建的任务
      */
-    public Job create(JobDto dto) {
+    public Job create(JobReq req) {
         Job job = newObject();
-        BeanUtils.copyProperties(dto, job);
+        BeanUtils.copyProperties(req, job);
         Job created = save(job);
         ScheduleUtils.createScheduleJob(scheduler, created);
         return created;
@@ -84,13 +84,13 @@ public class JobService extends BaseService<Job, Long, JobRepo> {
     /**
      * 更新任务
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @param id  ID
      * @return 更新后的任务
      */
-    public Job update(JobDto dto, Long id) {
+    public Job update(JobReq req, Long id) {
         Job job = getOne(id);
-        BeanUtils.copyProperties(dto, job);
+        BeanUtils.copyProperties(req, job);
         Job updated = save(job);
         ScheduleUtils.updateScheduleJob(scheduler, updated);
         return updated;

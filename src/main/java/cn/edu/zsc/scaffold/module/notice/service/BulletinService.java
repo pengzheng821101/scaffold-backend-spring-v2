@@ -3,9 +3,9 @@ package cn.edu.zsc.scaffold.module.notice.service;
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.common.service.BaseService;
 import cn.edu.zsc.scaffold.module.notice.domain.Bulletin;
-import cn.edu.zsc.scaffold.module.notice.dto.BulletinDto;
 import cn.edu.zsc.scaffold.module.notice.query.BulletinQuery;
 import cn.edu.zsc.scaffold.module.notice.repo.BulletinRepo;
+import cn.edu.zsc.scaffold.module.notice.req.BulletinReq;
 import cn.edu.zsc.scaffold.module.system.service.AttachmentService;
 import cn.edu.zsc.scaffold.module.system.service.UserService;
 import org.hibernate.Hibernate;
@@ -66,16 +66,16 @@ public class BulletinService extends BaseService<Bulletin, Long, BulletinRepo> {
      * 新建公告
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      * @return 新建的公告
      */
-    public Bulletin create(UserDetailsImpl userDetails, BulletinDto dto) {
+    public Bulletin create(UserDetailsImpl userDetails, BulletinReq req) {
         Bulletin bulletin = new Bulletin();
-        BeanUtils.copyProperties(dto, bulletin);
+        BeanUtils.copyProperties(req, bulletin);
         bulletin.state = Bulletin.State.编辑中;
         bulletin.editUser = userService.getOne(userDetails.id);
         bulletin.editTime = LocalDateTime.now();
-        bulletin.attachments = attachmentService.findAllById(dto.attachmentIds);
+        bulletin.attachments = attachmentService.findAllById(req.attachmentIds);
         return save(bulletin);
     }
 
@@ -83,17 +83,17 @@ public class BulletinService extends BaseService<Bulletin, Long, BulletinRepo> {
      * 修改公告，只能修改"编辑中"或"已发布"的公告
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      * @return 已修改的公告
      */
-    public Bulletin update(UserDetailsImpl userDetails, BulletinDto dto, Long id) {
+    public Bulletin update(UserDetailsImpl userDetails, BulletinReq req, Long id) {
         Bulletin bulletin = getOne(id);
         bulletin.state.checkStatus(EnumSet.of(Bulletin.State.编辑中, Bulletin.State.已发布));
-        BeanUtils.copyProperties(dto, bulletin);
+        BeanUtils.copyProperties(req, bulletin);
         bulletin.editUser = userService.getOne(userDetails.id);
         bulletin.editTime = LocalDateTime.now();
         bulletin.state = Bulletin.State.编辑中;
-        bulletin.attachments = attachmentService.findAllById(dto.attachmentIds);
+        bulletin.attachments = attachmentService.findAllById(req.attachmentIds);
         return save(bulletin);
     }
 

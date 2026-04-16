@@ -9,14 +9,13 @@ import cn.edu.zsc.scaffold.module.system.domain.Dept;
 import cn.edu.zsc.scaffold.module.system.domain.Identity;
 import cn.edu.zsc.scaffold.module.system.domain.Role;
 import cn.edu.zsc.scaffold.module.system.domain.User;
-import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdatePasswordDto;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
 import cn.edu.zsc.scaffold.module.system.repo.UserRepo;
+import cn.edu.zsc.scaffold.module.system.req.IdentityReq;
+import cn.edu.zsc.scaffold.module.system.req.UserCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdatePasswordReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdateReq;
 import cn.hutool.core.date.DateUtil;
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.Hibernate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.context.annotation.Lazy;
@@ -25,8 +24,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -56,17 +53,17 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     /**
      * 根据身份表单数据，构建身份对象
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return Identity 身份对象
      */
-    public Identity identityFrom(IdentityDto dto) {
-        Role role = roleService.getOne(dto.roleId);
-        Dept dept = deptService.getOne(dto.deptId);
+    public Identity identityFrom(IdentityReq req) {
+        Role role = roleService.getOne(req.roleId);
+        Dept dept = deptService.getOne(req.deptId);
         if(role.enableState == EnableState.停用) {
-            throw new ConstraintException("角色ID", dto.roleId, "该角色已停用");
+            throw new ConstraintException("角色ID", req.roleId, "该角色已停用");
         }
         if(dept.enableState == EnableState.停用) {
-            throw new ConstraintException("部门ID", dto.deptId, "该部门已停用");
+            throw new ConstraintException("部门ID", req.deptId, "该部门已停用");
         }
         return role.deptType.equals(dept.type) ? new Identity(dept, role) : null;
     }
@@ -75,10 +72,6 @@ public class UserService extends CacheBaseService<User, UserRepo> {
         User user = map.get(id);
         repo.updateIdentity(identity, id);
         user.identity = identity;
-    }
-
-    public boolean existUsername(String userName) {
-        return repo.existsByUsername(userName);
     }
 
     public boolean existPhone(String phone) {
@@ -106,23 +99,23 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     /**
      * 创建用户
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return User 被创建的用户
      */
-    public User create(UserCreateDto dto) {
-        if (repo.existsByUsername(dto.username)) {
-            throw new ConstraintException("用户名", dto.username, "用户名已存在");
+    public User create(UserCreateReq req) {
+        if (repo.existsByUsername(req.username)) {
+            throw new ConstraintException("用户名", req.username, "用户名已存在");
         }
-        if (repo.existsByPhone(dto.phone)) {
-            throw new ConstraintException("手机号码", dto.phone, "手机号码已存在");
+        if (repo.existsByPhone(req.phone)) {
+            throw new ConstraintException("手机号码", req.phone, "手机号码已存在");
         }
-        if (repo.existsByEmail(dto.email)) {
-            throw new ConstraintException("邮箱地址", dto.email, "邮箱地址已存在");
+        if (repo.existsByEmail(req.email)) {
+            throw new ConstraintException("邮箱地址", req.email, "邮箱地址已存在");
         }
         User user = newObject();
-        BeanUtils.copyProperties(dto, user, "password", "identities");
-        user.password = passwordEncoder.encode(dto.password);
-        user.identities = dto.identities.stream().map(this::identityFrom).filter(Objects::nonNull).collect(Collectors.toSet());
+        BeanUtils.copyProperties(req, user, "password", "identities");
+        user.password = passwordEncoder.encode(req.password);
+        user.identities = req.identities.stream().map(this::identityFrom).filter(Objects::nonNull).collect(Collectors.toSet());
         user.identity = user.identities.stream().findFirst().orElse(null);
         return save(user);
     }
@@ -130,23 +123,23 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     /**
      * 更新用户信息
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @param id  更新用户ID
      * @return User 更新后的用户
      */
-    public User update(UserUpdateDto dto, Long id) {
+    public User update(UserUpdateReq req, Long id) {
         User user = getOne(id);
-        if (!user.username.equals(dto.username) && repo.existsByUsername(dto.username)) {
-            throw new ConstraintException("用户名", dto.phone, "用户名已存在");
+        if (!user.username.equals(req.username) && repo.existsByUsername(req.username)) {
+            throw new ConstraintException("用户名", req.phone, "用户名已存在");
         }
-        if (!user.phone.equals(dto.phone) && repo.existsByPhone(dto.phone)) {
-            throw new ConstraintException("手机号", dto.phone, "手机号已存在");
+        if (!user.phone.equals(req.phone) && repo.existsByPhone(req.phone)) {
+            throw new ConstraintException("手机号", req.phone, "手机号已存在");
         }
-        if (!user.email.equals(dto.email) && repo.existsByEmail(dto.email)) {
-            throw new ConstraintException("邮箱地址", dto.email, "邮箱地址已存在");
+        if (!user.email.equals(req.email) && repo.existsByEmail(req.email)) {
+            throw new ConstraintException("邮箱地址", req.email, "邮箱地址已存在");
         }
-        BeanUtils.copyProperties(dto, user, "identities");
-        user.identities = dto.identities.stream().map(this::identityFrom).filter(Objects::nonNull).collect(Collectors.toSet());
+        BeanUtils.copyProperties(req, user, "identities");
+        user.identities = req.identities.stream().map(this::identityFrom).filter(Objects::nonNull).collect(Collectors.toSet());
         user.identity = user.identities.stream().filter(identity ->
             identity.equals(user.identity)).findFirst().orElse(null);
         return save(user);
@@ -155,15 +148,15 @@ public class UserService extends CacheBaseService<User, UserRepo> {
     /**
      * 更新用户密码
      *
-     * @param dto 新密码表单数据
+     * @param req 新密码表单数据
      * @param id  更新用户ID
      */
-    public void updatePassword(UserUpdatePasswordDto dto, Long id) {
-        if (!dto.password.equals(dto.passwordRepeat)) {
+    public void updatePassword(UserUpdatePasswordReq req, Long id) {
+        if (!req.password.equals(req.passwordRepeat)) {
             throw new ConstraintException("新密码与确认密码不一致");
         }
         User user = getOne(id);
-        user.setPassword(passwordEncoder.encode(dto.password));
+        user.setPassword(passwordEncoder.encode(req.password));
         save(user);
         MessagePayload.ResetPassword payload = new MessagePayload.ResetPassword(user.name, DateUtil.now());
         messageService.createBySystem(user, payload);

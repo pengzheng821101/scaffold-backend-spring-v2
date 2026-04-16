@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.notice.dto;
+package cn.edu.zsc.scaffold.module.notice.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class MessageSettingDto {
+public class MessageSettingReq {
 
     /**
      * 是否发送邮件

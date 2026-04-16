@@ -14,18 +14,18 @@ import org.springframework.data.repository.NoRepositoryBean;
  * @author pengzheng
  */
 @NoRepositoryBean
-public interface BaseRepo<Entity, ID> extends JpaRepository<Entity, ID>, QuerydslPredicateExecutor<Entity> {
+public interface BaseRepo<E, I> extends JpaRepository<E, I>, QuerydslPredicateExecutor<E> {
 
-    default Iterable<Entity> list(Predicate predicate, Sort sort) {
+    default Iterable<E> list(Predicate predicate, Sort sort) {
         return findAll(predicate, sort);
     }
 
-    default Page<Entity> page(Predicate predicate, Sort sort) {
+    default Page<E> page(Predicate predicate, Sort sort) {
         return new PageImpl<>(
             Lists.newArrayList(findAll(predicate, sort)));
     }
 
-    default Page<Entity> page(Predicate predicate, Pageable pageable) {
+    default Page<E> page(Predicate predicate, Pageable pageable) {
         return findAll(predicate, pageable);
     }
 

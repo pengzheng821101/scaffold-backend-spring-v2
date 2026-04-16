@@ -5,8 +5,8 @@ import cn.edu.zsc.scaffold.exception.NotExistException;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.common.service.CacheBaseService;
 import cn.edu.zsc.scaffold.module.system.domain.Role;
-import cn.edu.zsc.scaffold.module.system.dto.RoleDto;
 import cn.edu.zsc.scaffold.module.system.repo.RoleRepo;
+import cn.edu.zsc.scaffold.module.system.req.RoleReq;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
@@ -69,34 +69,34 @@ public class RoleService extends CacheBaseService<Role, RoleRepo> {
     /**
      * 新建自定义角色
      *
-     * @param dto 角色表单数据
+     * @param req 角色表单数据
      * @return 新建的角色
      */
-    public Role create(RoleDto dto) {
-        if (repo.existsByName(dto.name)) {
-            throw new ConstraintException("名称", dto.name, "角色名称已存在");
+    public Role create(RoleReq req) {
+        if (repo.existsByName(req.name)) {
+            throw new ConstraintException("名称", req.name, "角色名称已存在");
         }
         Role role = newObject();
-        BeanUtils.copyProperties(dto, role);
+        BeanUtils.copyProperties(req, role);
         return save(role);
     }
 
     /**
      * 更新角色，系统内置角色只能修改备注和权限列表
      *
-     * @param dto 角色表单数据
+     * @param req 角色表单数据
      * @return 被更新的角色
      */
-    public Role update(RoleDto dto, Long id) {
+    public Role update(RoleReq req, Long id) {
         Role role = getOne(id);
         if (role.type == Role.Type.自定义) {
-            if (!role.name.equals(dto.name) && repo.existsByName(dto.name)) {
-                throw new ConstraintException("名称", dto.name, "角色名称已存在");
+            if (!role.name.equals(req.name) && repo.existsByName(req.name)) {
+                throw new ConstraintException("名称", req.name, "角色名称已存在");
             }
-            BeanUtils.copyProperties(dto, role);
+            BeanUtils.copyProperties(req, role);
         } else {
-            role.remark = dto.remark;
-            role.authorities = dto.authorities;
+            role.remark = req.remark;
+            role.authorities = req.authorities;
         }
         return save(role);
     }

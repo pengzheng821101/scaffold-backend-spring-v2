@@ -4,7 +4,7 @@ import cn.edu.zsc.scaffold.MockMvcConfigBase;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageSetting;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageSettingBuilder;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageType;
-import cn.edu.zsc.scaffold.module.notice.dto.MessageSettingDto;
+import cn.edu.zsc.scaffold.module.notice.req.MessageSettingReq;
 import cn.edu.zsc.scaffold.module.notice.service.MessageSettingService;
 import org.assertj.core.util.Lists;
 import org.junit.jupiter.api.BeforeAll;
@@ -56,13 +56,13 @@ class MessageSettingControllerTest extends MockMvcConfigBase {
 
     @Test
     void update() throws Exception {
-        MessageSettingDto dto = new MessageSettingDto(setting1.email, setting1.sms, setting1.template, setting1.remark);
+        MessageSettingReq req = new MessageSettingReq(setting1.email, setting1.sms, setting1.template, setting1.remark);
         when(settingService.update(any(), any())).thenReturn(setting1);
         mockMvc.perform(patch("/api/rest/message-setting/{id}", setting1.id)
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("message/setting-update"));

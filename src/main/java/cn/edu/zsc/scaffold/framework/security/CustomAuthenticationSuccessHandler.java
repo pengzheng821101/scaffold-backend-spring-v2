@@ -2,9 +2,9 @@ package cn.edu.zsc.scaffold.framework.security;
 
 import cn.edu.zsc.scaffold.module.supervise.domain.LoginLog;
 import cn.edu.zsc.scaffold.module.supervise.domain.OnlineUser;
-import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.supervise.service.LoginLogService;
 import cn.edu.zsc.scaffold.module.supervise.service.OnlineUserService;
+import cn.edu.zsc.scaffold.module.system.domain.User;
 import cn.edu.zsc.scaffold.module.system.service.UserService;
 import eu.bitwalker.useragentutils.UserAgent;
 import lombok.AllArgsConstructor;

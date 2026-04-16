@@ -2,6 +2,7 @@ package cn.edu.zsc.scaffold.module.system.service;
 
 import cn.edu.zsc.scaffold.exception.NotExistException;
 import cn.edu.zsc.scaffold.framework.storage.StorageProperties;
+import cn.edu.zsc.scaffold.framework.storage.exception.StorageException;
 import cn.edu.zsc.scaffold.framework.storage.exception.StorageFileEmptyException;
 import cn.edu.zsc.scaffold.framework.storage.exception.StorageFileNotFoundException;
 import cn.edu.zsc.scaffold.module.system.domain.Attachment;
@@ -37,7 +38,7 @@ import java.util.List;
 @Service
 public class AttachmentService {
 
-    final static int[] illegalChars = {34, 60, 62, 124, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 58, 42, 63, 92, 47};
+    private static final int[] illegalChars = {34, 60, 62, 124, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 58, 42, 63, 92, 47};
 
     private final AttachmentRepo repo;
     private final Path attachmentPath;
@@ -59,7 +60,7 @@ public class AttachmentService {
         }
     }
 
-    public Attachment store(Attachment.Type type, MultipartFile file) throws IOException {
+    public Attachment store(Attachment.Type type, MultipartFile file) {
         if (file.isEmpty()) {
             throw new StorageFileEmptyException();
         }
@@ -69,36 +70,40 @@ public class AttachmentService {
             digest.update(filename.getBytes());
         }
         Path temp = tempPath.resolve(String.valueOf(System.nanoTime()));
-        byte[] fileContent = file.getBytes();
-        ByteArrayInputStream input = new ByteArrayInputStream(fileContent);
-        Tika tika = new Tika();
-        String mimeType = tika.detect(input, filename);
-        OutputStream output = Files.newOutputStream(temp);
-        digest.update(fileContent);
-        output.write(fileContent);
-        input.close();
-        output.flush();
-        output.close();
-        String sha1 = Hex.encodeHexString(digest.digest());
-        return save(temp, sha1, filename, mimeType, type);
+        try(OutputStream output = Files.newOutputStream(temp)) {
+            byte[] fileContent = file.getBytes();
+            ByteArrayInputStream input = new ByteArrayInputStream(fileContent);
+            Tika tika = new Tika();
+            String mimeType = tika.detect(input, filename);
+            digest.update(fileContent);
+            output.write(fileContent);
+            input.close();
+            output.flush();
+            String sha1 = Hex.encodeHexString(digest.digest());
+            return save(temp, sha1, filename, mimeType, type);
+        } catch (IOException e) {
+            throw new StorageException("文件上传出错");
+        }
     }
 
-    public Attachment store(Attachment.Type type, Path file) throws IOException {
+    public Attachment store(Attachment.Type type, Path file) {
         String filename = file.getFileName().toString();
         MessageDigest digest = DigestUtils.getSha1Digest();
-        if (filename != null) {
-            digest.update(filename.getBytes());
-        }
+        digest.update(filename.getBytes());
         Tika tika = new Tika();
-        String mimeType = tika.detect(file);
-        InputStream input = Files.newInputStream(file);
-        byte[] buf = new byte[8192];
-        int n;
-        while ((n = input.read(buf)) > 0) {
-            digest.update(buf, 0, n);
+        try (InputStream input = Files.newInputStream(file)) {
+            String mimeType = tika.detect(file);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = input.read(buf)) > 0) {
+                digest.update(buf, 0, n);
+            }
+            String sha1 = Hex.encodeHexString(digest.digest());
+            return save(file, sha1, filename, mimeType, type);
+        } catch (IOException e) {
+            throw new StorageException("文件上传出错");
         }
-        String sha1 = Hex.encodeHexString(digest.digest());
-        return save(file, sha1, filename, mimeType, type);
+
     }
 
     public Resource loadAsResource(String id) {

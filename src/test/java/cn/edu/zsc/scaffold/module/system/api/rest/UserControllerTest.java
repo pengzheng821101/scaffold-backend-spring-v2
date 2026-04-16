@@ -2,10 +2,10 @@ package cn.edu.zsc.scaffold.module.system.api.rest;
 
 import cn.edu.zsc.scaffold.MockMvcConfigBase;
 import cn.edu.zsc.scaffold.module.system.domain.*;
-import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdatePasswordDto;
+import cn.edu.zsc.scaffold.module.system.req.IdentityReq;
+import cn.edu.zsc.scaffold.module.system.req.UserCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdateReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdatePasswordReq;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
 import cn.edu.zsc.scaffold.module.system.service.UserService;
 import org.assertj.core.util.Lists;
@@ -79,50 +79,50 @@ class UserControllerTest extends MockMvcConfigBase {
 
     @Test
     public void create() throws Exception {
-        UserCreateDto dto = new UserCreateDto(user1.username, user1.name, user1.password, user1.phone,
-            user1.email, user1.avatar, Sets.newLinkedHashSet(new IdentityDto(dept.id, role.id)),
+        UserCreateReq req = new UserCreateReq(user1.username, user1.name, user1.password, user1.phone,
+            user1.email, user1.avatar, Sets.newLinkedHashSet(new IdentityReq(dept.id, role.id)),
             user1.remark);
-        when(service.create(dto)).thenReturn(user1);
+        when(service.create(req)).thenReturn(user1);
         mockMvc.perform(post("/api/rest/user/")
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("user/create"));
-        verify(service).create(dto);
+        verify(service).create(req);
     }
 
     @Test
     public void update() throws Exception {
-        UserUpdateDto dto = new UserUpdateDto(user1.username, user1.name, user1.phone, user1.email, user1.avatar,
-            Sets.newLinkedHashSet(new IdentityDto(dept.id, role.id)), user1.remark);
-        when(service.update(dto, user1.id)).thenReturn(user1);
+        UserUpdateReq req = new UserUpdateReq(user1.username, user1.name, user1.phone, user1.email, user1.avatar,
+            Sets.newLinkedHashSet(new IdentityReq(dept.id, role.id)), user1.remark);
+        when(service.update(req, user1.id)).thenReturn(user1);
         mockMvc.perform(MockMvcRequestBuilders.patch("/api/rest/user/{id}", user1.id)
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("user/update"));
-        verify(service).update(dto, user1.id);
+        verify(service).update(req, user1.id);
     }
 
     @Test
     public void updatePassword() throws Exception {
-        UserUpdatePasswordDto dto = new UserUpdatePasswordDto(user1.password, user1.password);
-            doNothing().when(service).updatePassword(dto, user1.id);
+        UserUpdatePasswordReq req = new UserUpdatePasswordReq(user1.password, user1.password);
+            doNothing().when(service).updatePassword(req, user1.id);
         mockMvc.perform(MockMvcRequestBuilders.patch("/api/rest/user/{id}/update-password", user1.id)
                 .with(csrf().asHeader())
                 .with(user(userDetails))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(dto))
+                .content(objectMapper.writeValueAsString(req))
             )
             .andExpect(status().isOk())
             .andDo(document("user/update-password"));
-        verify(service).updatePassword(dto, user1.id);
+        verify(service).updatePassword(req, user1.id);
     }
 
     @Test

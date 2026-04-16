@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.notice.dto;
+package cn.edu.zsc.scaffold.module.notice.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,7 +13,7 @@ import java.util.Set;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class BulletinDto {
+public class BulletinReq {
 
     /**
      * 标题

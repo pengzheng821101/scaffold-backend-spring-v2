@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.system.dto;
+package cn.edu.zsc.scaffold.module.system.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -7,14 +7,14 @@ import lombok.NoArgsConstructor;
 import javax.validation.constraints.NotBlank;
 
 /**
- * 部门Dto
+ * 部门Req
  *
  * @author pengzheng
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DeptDto {
+public class DeptReq {
 
     /**
      * 编码

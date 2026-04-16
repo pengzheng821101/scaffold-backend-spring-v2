@@ -11,7 +11,8 @@ import java.util.Map;
  */
 public enum MessageType {
     测试(ImmutableMap.of("testContent", "测试内容")),
-    重置密码(ImmutableMap.of("name", "用户姓名", "time", "重置时间"));
+    重置密码(ImmutableMap.of("name", "用户姓名", "time", "重置时间")),
+    短信验证码(ImmutableMap.of("code", "验证码"));
 
     public final Map<String, String> keys;
 

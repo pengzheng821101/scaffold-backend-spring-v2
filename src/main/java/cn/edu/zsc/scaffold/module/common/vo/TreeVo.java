@@ -2,8 +2,6 @@ package cn.edu.zsc.scaffold.module.common.vo;
 
 import lombok.Data;
 
-import javax.persistence.Column;
-import javax.persistence.Id;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 

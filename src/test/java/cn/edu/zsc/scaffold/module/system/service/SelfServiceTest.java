@@ -2,8 +2,8 @@ package cn.edu.zsc.scaffold.module.system.service;
 
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.system.domain.*;
-import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
-import cn.edu.zsc.scaffold.module.system.dto.SelfUpdateDto;
+import cn.edu.zsc.scaffold.module.system.req.IdentityReq;
+import cn.edu.zsc.scaffold.module.system.req.SelfUpdateReq;
 import cn.edu.zsc.scaffold.module.system.repo.DeptRepo;
 import cn.edu.zsc.scaffold.module.system.repo.RoleRepo;
 import cn.edu.zsc.scaffold.module.system.repo.UserRepo;
@@ -94,18 +94,18 @@ class SelfServiceTest {
 
     @Test
     void update() {
-        SelfUpdateDto dto = new SelfUpdateDto(randomAlphabetic(8), "139" + randomAlphanumeric(8), randomAlphanumeric(8) + "@" + randomAlphanumeric(6) + ".com", randomAlphabetic(40));
-        User self = service.update(userDetails, dto);
-        assertEquals(self.email, dto.email);
+        SelfUpdateReq req = new SelfUpdateReq(randomAlphabetic(8), "139" + randomAlphanumeric(8), randomAlphanumeric(8) + "@" + randomAlphanumeric(6) + ".com", randomAlphabetic(40));
+        User self = service.update(userDetails, req);
+        assertEquals(self.email, req.email);
     }
 
     @Test
     @Order(1)
     @WithUserDetails("001")
     void selfSwitchIdentity() {
-        service.switchIdentity(userDetails, new IdentityDto(identity2.dept.id, identity2.role.id));
+        service.switchIdentity(userDetails, new IdentityReq(identity2.dept.id, identity2.role.id));
         Assertions.assertEquals(userService.getOne(user.getId()).identity, identity2);
-        service.switchIdentity(userDetails, new IdentityDto(identity1.dept.id, identity1.role.id));
+        service.switchIdentity(userDetails, new IdentityReq(identity1.dept.id, identity1.role.id));
         Assertions.assertEquals(userService.getOne(user.getId()).identity, identity1);
     }
 

@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.system.dto;
+package cn.edu.zsc.scaffold.module.system.req;
 
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
 import lombok.AllArgsConstructor;
@@ -9,14 +9,26 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 
 /**
- * 部门更新Dto
+ * 部门新增Req
  *
  * @author pengzheng
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DeptUpdateDto {
+public class DeptCreateReq {
+
+    /**
+     * ID
+     */
+    @NotBlank(message = "编号不能为空")
+    public String id;
+
+    /**
+     * 父部门ID
+     */
+    @NotBlank(message = "父部门不能为空")
+    public String parentId;
 
     /**
      * 名称

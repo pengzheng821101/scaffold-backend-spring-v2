@@ -1,21 +1,25 @@
-package cn.edu.zsc.scaffold.module.system.dto;
+package cn.edu.zsc.scaffold.module.system.req;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import javax.validation.constraints.Email;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 
 /**
- * 用户更新自己信息Dto
+ * 用户更新自己信息Req
  *
  * @author pengzheng
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserSelfUpdateDto {
+public class SelfUpdateReq {
+
+    @NotBlank(message = "用户姓名不能为空")
+    public String name;
 
     /**
      * 手机号

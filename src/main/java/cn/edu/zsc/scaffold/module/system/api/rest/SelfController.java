@@ -1,9 +1,9 @@
 package cn.edu.zsc.scaffold.module.system.api.rest;
 
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
-import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
-import cn.edu.zsc.scaffold.module.system.dto.SelfUpdateDto;
-import cn.edu.zsc.scaffold.module.system.dto.SelfUpdatePasswordDto;
+import cn.edu.zsc.scaffold.module.system.req.IdentityReq;
+import cn.edu.zsc.scaffold.module.system.req.SelfUpdatePasswordReq;
+import cn.edu.zsc.scaffold.module.system.req.SelfUpdateReq;
 import cn.edu.zsc.scaffold.module.system.service.SelfService;
 import cn.edu.zsc.scaffold.module.system.vo.UserVo;
 import lombok.AllArgsConstructor;
@@ -68,29 +68,29 @@ public class SelfController {
      * 用户更新自己的信息
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      * @return 更新后的用户信息
      */
     @PatchMapping
     public UserVo update(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
-            @RequestBody @Valid SelfUpdateDto dto
+            @RequestBody @Valid SelfUpdateReq req
     ) {
-        return UserVo.from(service.update(userDetails, dto));
+        return UserVo.from(service.update(userDetails, req));
     }
 
     /**
      * 用户更新自己的密码
      *
      * @param userDetails 操作用户Ò
-     * @param dto         表单数据
+     * @param req         表单数据
      */
     @PatchMapping("update-password")
     public void updatePassword(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
-            @RequestBody @Valid SelfUpdatePasswordDto dto
+            @RequestBody @Valid SelfUpdatePasswordReq req
     ) {
-        service.updatePassword(userDetails, dto);
+        service.updatePassword(userDetails, req);
     }
 
     /**
@@ -98,16 +98,16 @@ public class SelfController {
      *
      * @param userDetails 操作用户
      * @param csrfToken   csrf令牌
-     * @param dto         表单数据
+     * @param req         表单数据
      * @return 更新后的用户身份信息，包括：userDetails、csrfToken、user
      */
     @PatchMapping("switch-identity")
     public Map<String, Object> switchIdentity(
             @AuthenticationPrincipal UserDetailsImpl userDetails,
             CsrfToken csrfToken,
-            @RequestBody @Valid IdentityDto dto
+            @RequestBody @Valid IdentityReq req
     ) {
-        service.switchIdentity(userDetails, dto);
+        service.switchIdentity(userDetails, req);
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("me", userDetails);
         map.put("csrf", csrfToken);

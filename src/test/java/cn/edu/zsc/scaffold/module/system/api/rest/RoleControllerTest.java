@@ -5,7 +5,7 @@ import cn.edu.zsc.scaffold.module.system.domain.Authority;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
 import cn.edu.zsc.scaffold.module.system.domain.Role;
 import cn.edu.zsc.scaffold.module.system.domain.RoleBuilder;
-import cn.edu.zsc.scaffold.module.system.dto.RoleDto;
+import cn.edu.zsc.scaffold.module.system.req.RoleReq;
 import cn.edu.zsc.scaffold.module.system.service.RoleService;
 import org.assertj.core.util.Lists;
 import org.assertj.core.util.Sets;
@@ -59,32 +59,32 @@ class RoleControllerTest extends MockMvcConfigBase {
 
     @Test
     void create() throws Exception {
-        RoleDto dto = new RoleDto(role1.name, role1.dataScope, role1.deptType, role1.remark, role1.authorities);
-        when(service.create(dto)).thenReturn(role1);
+        RoleReq req = new RoleReq(role1.name, role1.dataScope, role1.deptType, role1.remark, role1.authorities);
+        when(service.create(req)).thenReturn(role1);
         mockMvc.perform(post("/api/rest/role")
             .with(csrf().asHeader())
             .with(user(userDetails))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
+            .content(objectMapper.writeValueAsString(req))
         )
             .andExpect(status().isOk())
             .andDo(document("role/create"));
-        verify(service).create(dto);
+        verify(service).create(req);
     }
 
     @Test
     void update() throws Exception {
-        RoleDto dto = new RoleDto("otherName", role1.dataScope, role1.deptType, role1.remark, role1.authorities);
-        when(service.update(dto, role1.id)).thenReturn(role1);
+        RoleReq req = new RoleReq("otherName", role1.dataScope, role1.deptType, role1.remark, role1.authorities);
+        when(service.update(req, role1.id)).thenReturn(role1);
         mockMvc.perform(patch("/api/rest/role/{id}", role1.id)
             .with(csrf().asHeader())
             .with(user(userDetails))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
+            .content(objectMapper.writeValueAsString(req))
         )
             .andExpect(status().isOk())
             .andDo(document("role/update"));
-        verify(service).update(dto, role1.id);
+        verify(service).update(req, role1.id);
     }
 
     @Test

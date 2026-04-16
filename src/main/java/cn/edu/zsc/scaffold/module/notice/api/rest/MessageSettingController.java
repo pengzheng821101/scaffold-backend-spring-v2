@@ -2,7 +2,7 @@ package cn.edu.zsc.scaffold.module.notice.api.rest;
 
 import cn.edu.zsc.scaffold.module.notice.domain.MessageSetting;
 import cn.edu.zsc.scaffold.module.notice.domain.MessageType;
-import cn.edu.zsc.scaffold.module.notice.dto.MessageSettingDto;
+import cn.edu.zsc.scaffold.module.notice.req.MessageSettingReq;
 import cn.edu.zsc.scaffold.module.notice.service.MessageSettingService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,17 +34,17 @@ public class MessageSettingController {
 
     /**
      * 更新系统消息设置
-     * @param dto 表单数据
+     * @param req 表单数据
      * @param id 系统消息设置ID，类型为：系统消息类型
      * @return 系统消息设置
      */
     @PatchMapping("/{id}")
     @PreAuthorize("hasAuthority('MESSAGE_SETTING_UPDATE')")
     public MessageSetting update(
-            @RequestBody MessageSettingDto dto,
+            @RequestBody MessageSettingReq req,
             @PathVariable MessageType id
     ) {
-        return service.update(dto, id);
+        return service.update(req, id);
     }
 
     /**

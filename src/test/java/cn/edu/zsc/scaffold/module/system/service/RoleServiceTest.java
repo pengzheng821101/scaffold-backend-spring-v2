@@ -4,7 +4,7 @@ import cn.edu.zsc.scaffold.exception.ConstraintException;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
 import cn.edu.zsc.scaffold.module.system.domain.Role;
-import cn.edu.zsc.scaffold.module.system.dto.RoleDto;
+import cn.edu.zsc.scaffold.module.system.req.RoleReq;
 import cn.edu.zsc.scaffold.module.system.repo.RoleRepo;
 import cn.edu.zsc.scaffold.module.system.domain.RoleBuilder;
 import org.junit.jupiter.api.AfterEach;
@@ -63,19 +63,19 @@ class RoleServiceTest {
 
     @Test
     void create() {
-        RoleDto dto = new RoleDto("自定义角色2", Role.DataScope.个人, Dept.Type.业务部门, "remark..", new HashSet<>());
-        Role role = service.create(dto);
-        assertEquals(dto.name, role.name);
-        assertThrows(ConstraintException.class, () -> service.create(dto));
+        RoleReq req = new RoleReq("自定义角色2", Role.DataScope.个人, Dept.Type.业务部门, "remark..", new HashSet<>());
+        Role role = service.create(req);
+        assertEquals(req.name, role.name);
+        assertThrows(ConstraintException.class, () -> service.create(req));
     }
 
     @Test
     void update() {
-        RoleDto dto = new RoleDto(role1.name, role1.dataScope, role1.deptType, randomAlphabetic(5), new HashSet<>());
-        Role role = service.update(dto, role1.id);
-        Assertions.assertEquals(dto.remark, role.remark);
-        dto.name = role2.name;
-        assertThrows(ConstraintException.class, () -> service.update(dto, role1.id));
+        RoleReq req = new RoleReq(role1.name, role1.dataScope, role1.deptType, randomAlphabetic(5), new HashSet<>());
+        Role role = service.update(req, role1.id);
+        Assertions.assertEquals(req.remark, role.remark);
+        req.name = role2.name;
+        assertThrows(ConstraintException.class, () -> service.update(req, role1.id));
     }
 
     @Test

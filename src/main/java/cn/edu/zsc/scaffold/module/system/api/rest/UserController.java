@@ -2,10 +2,10 @@ package cn.edu.zsc.scaffold.module.system.api.rest;
 
 import cn.edu.zsc.scaffold.framework.log.Log;
 import cn.edu.zsc.scaffold.module.system.domain.User;
-import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdatePasswordDto;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
+import cn.edu.zsc.scaffold.module.system.req.UserCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdatePasswordReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdateReq;
 import cn.edu.zsc.scaffold.module.system.service.UserService;
 import cn.edu.zsc.scaffold.module.system.vo.UserVo;
 import lombok.AllArgsConstructor;
@@ -56,46 +56,46 @@ public class UserController {
     /**
      * 新建用户 hasAuthority('USER_CREATE')
      *
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 新建的用户信息
      */
     @PostMapping
     @PreAuthorize("hasAuthority('USER_CREATE')")
     public UserVo create(
-            @RequestBody @Valid UserCreateDto dto
+            @RequestBody @Valid UserCreateReq req
     ) {
-        return UserVo.from(service.create(dto));
+        return UserVo.from(service.create(req));
     }
 
     /**
      * 更新用户 hasAuthority('USER_UPDATE')
      *
      * @param id  ID
-     * @param dto 表单数据
+     * @param req 表单数据
      * @return 更新后的用户
      */
     @PatchMapping("{id}")
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public UserVo update(
             @PathVariable("id") Long id,
-            @RequestBody @Valid UserUpdateDto dto
+            @RequestBody @Valid UserUpdateReq req
     ) {
-        return UserVo.from(service.update(dto, id));
+        return UserVo.from(service.update(req, id));
     }
 
     /**
      * 更新用户密码 hasAuthority('USER_UPDATE')
      *
      * @param id       ID
-     * @param dto 新密码
+     * @param req 新密码
      */
     @PatchMapping("{id}/update-password")
     @PreAuthorize("hasAuthority('USER_UPDATE')")
     public void updatePassword(
         @PathVariable("id") Long id,
-        @RequestBody @Valid UserUpdatePasswordDto dto
+        @RequestBody @Valid UserUpdatePasswordReq req
     ) {
-        service.updatePassword(dto, id);
+        service.updatePassword(req, id);
     }
 
     /**

@@ -3,8 +3,8 @@ package cn.edu.zsc.scaffold.module.notice.api.rest;
 
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.notice.domain.Bulletin;
-import cn.edu.zsc.scaffold.module.notice.dto.BulletinDto;
 import cn.edu.zsc.scaffold.module.notice.query.BulletinQuery;
+import cn.edu.zsc.scaffold.module.notice.req.BulletinReq;
 import cn.edu.zsc.scaffold.module.notice.service.BulletinService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -98,23 +98,23 @@ public class BulletinController {
      * 创建公告
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      * @return 公告
      */
     @PostMapping
     @PreAuthorize("hasAuthority('BULLETIN_CREATE')")
     public Bulletin create(
         @AuthenticationPrincipal UserDetailsImpl userDetails,
-        @RequestBody BulletinDto dto
+        @RequestBody BulletinReq req
     ) {
-        return service.create(userDetails, dto);
+        return service.create(userDetails, req);
     }
 
     /**
      * 更新公告，只能修改"编辑中"或"已发布"的公告，"已发布"的公告修改后会改为"编辑中"
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      * @param id          ID
      * @return 公告
      */
@@ -122,10 +122,10 @@ public class BulletinController {
     @PreAuthorize("hasAuthority('BULLETIN_UPDATE')")
     public Bulletin update(
         @AuthenticationPrincipal UserDetailsImpl userDetails,
-        @RequestBody BulletinDto dto,
+        @RequestBody BulletinReq req,
         @PathVariable("id") Long id
     ) {
-        return service.update(userDetails, dto, id);
+        return service.update(userDetails, req, id);
     }
 
     /**

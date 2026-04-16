@@ -6,7 +6,7 @@ import cn.edu.zsc.scaffold.module.system.domain.Job;
 import cn.edu.zsc.scaffold.module.system.domain.JobBuilder;
 import cn.edu.zsc.scaffold.module.system.domain.JobLog;
 import cn.edu.zsc.scaffold.module.system.domain.JobLogBuilder;
-import cn.edu.zsc.scaffold.module.system.dto.JobDto;
+import cn.edu.zsc.scaffold.module.system.req.JobReq;
 import cn.edu.zsc.scaffold.module.system.query.JobLogQuery;
 import cn.edu.zsc.scaffold.module.system.query.JobQuery;
 import cn.edu.zsc.scaffold.module.system.repo.JobLogRepo;
@@ -62,17 +62,17 @@ class JobServiceTest extends BaseServiceTest {
 
     @Test
     void create() {
-        JobDto dto = new JobDto("job2", job1.type, job1.beanName, job1.methodName, job1.methodParams,
+        JobReq req = new JobReq("job2", job1.type, job1.beanName, job1.methodName, job1.methodParams,
             job1.cron, job1.remark);
-        Job job = service.create(dto);
+        Job job = service.create(req);
         Assertions.assertTrue(repo.existsById(job.id));
     }
 
     @Test
     void update() {
-        JobDto dto = new JobDto("job2", job1.type, job1.beanName, job1.methodName, job1.methodParams,
+        JobReq req = new JobReq("job2", job1.type, job1.beanName, job1.methodName, job1.methodParams,
             job1.cron, job1.remark);
-        Job job = service.update(dto, job1.id);
+        Job job = service.update(req, job1.id);
         assertEquals(job.name, "job2");
     }
 

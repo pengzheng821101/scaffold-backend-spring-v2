@@ -3,9 +3,9 @@ package cn.edu.zsc.scaffold.module.system.service;
 import cn.edu.zsc.scaffold.exception.ConstraintException;
 import cn.edu.zsc.scaffold.module.common.domain.EnableState;
 import cn.edu.zsc.scaffold.module.system.domain.*;
-import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserCreateDto;
-import cn.edu.zsc.scaffold.module.system.dto.UserUpdateDto;
+import cn.edu.zsc.scaffold.module.system.req.IdentityReq;
+import cn.edu.zsc.scaffold.module.system.req.UserCreateReq;
+import cn.edu.zsc.scaffold.module.system.req.UserUpdateReq;
 import cn.edu.zsc.scaffold.module.system.query.UserQuery;
 import cn.edu.zsc.scaffold.module.system.repo.DeptRepo;
 import cn.edu.zsc.scaffold.module.system.repo.RoleRepo;
@@ -94,20 +94,20 @@ class UserServiceTest {
 
     @Test
     void create() {
-        Set<IdentityDto> identityDtoSet = Sets.newHashSet(new IdentityDto(identity1.dept.id, identity1.role.id));
-        UserCreateDto dto = new UserCreateDto("002", "user2", "user2", "13415366922", "13415366922@esri.com", null, identityDtoSet, "remark...");
-        User create = service.create(dto);
-        assertEquals(create.username, dto.username);
+        Set<IdentityReq> identityReqSet = Sets.newHashSet(new IdentityReq(identity1.dept.id, identity1.role.id));
+        UserCreateReq req = new UserCreateReq("002", "user2", "user2", "13415366922", "13415366922@esri.com", null, identityReqSet, "remark...");
+        User create = service.create(req);
+        assertEquals(create.username, req.username);
         assertTrue(userRepo.existsById(create.id));
-        assertThrows(ConstraintException.class, () -> service.create(dto));
+        assertThrows(ConstraintException.class, () -> service.create(req));
     }
 
     @Test
     void update() {
-        Set<IdentityDto> identityDtoSet = Sets.newHashSet(new IdentityDto(identity1.dept.id, identity1.role.id), new IdentityDto(identity2.dept.id, identity2.role.id));
-        UserUpdateDto dto = new UserUpdateDto("002", "user2", "13415366922", "13415366922@esri.com", null, identityDtoSet, "remark...");
-        User update = service.update(dto, user.id);
-        assertEquals(update.name, dto.name);
+        Set<IdentityReq> identityReqSet = Sets.newHashSet(new IdentityReq(identity1.dept.id, identity1.role.id), new IdentityReq(identity2.dept.id, identity2.role.id));
+        UserUpdateReq req = new UserUpdateReq("002", "user2", "13415366922", "13415366922@esri.com", null, identityReqSet, "remark...");
+        User update = service.update(req, user.id);
+        assertEquals(update.name, req.name);
     }
 
     @Test

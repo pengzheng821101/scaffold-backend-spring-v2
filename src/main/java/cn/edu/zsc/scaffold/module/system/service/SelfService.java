@@ -5,22 +5,18 @@ import cn.edu.zsc.scaffold.exception.UserHasNoIdentityException;
 import cn.edu.zsc.scaffold.framework.security.UserDetailsImpl;
 import cn.edu.zsc.scaffold.module.system.domain.Identity;
 import cn.edu.zsc.scaffold.module.system.domain.User;
-import cn.edu.zsc.scaffold.module.system.dto.IdentityDto;
-import cn.edu.zsc.scaffold.module.system.dto.SelfUpdateDto;
-import cn.edu.zsc.scaffold.module.system.dto.SelfUpdatePasswordDto;
-import cn.edu.zsc.scaffold.module.system.repo.UserRepo;
+import cn.edu.zsc.scaffold.module.system.req.IdentityReq;
+import cn.edu.zsc.scaffold.module.system.req.SelfUpdatePasswordReq;
+import cn.edu.zsc.scaffold.module.system.req.SelfUpdateReq;
 import lombok.AllArgsConstructor;
-import org.hibernate.Hibernate;
 import org.springframework.beans.BeanUtils;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 用户Service
@@ -32,7 +28,6 @@ import java.util.stream.Collectors;
 public class SelfService {
 
     private final UserService userService;
-    private final UserRepo userRepo;
     private final PasswordEncoder passwordEncoder;
 
     /**
@@ -49,18 +44,18 @@ public class SelfService {
      * 用户自己修改信息
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      * @return User 更新后的用户
      */
-    public User update(UserDetailsImpl userDetails, SelfUpdateDto dto) {
+    public User update(UserDetailsImpl userDetails, SelfUpdateReq req) {
         User user = userService.getOne(userDetails.id);
-        if (!user.phone.equals(dto.phone) && userService.existPhone(dto.phone)) {
-            throw new ConstraintException("手机号码", dto.phone, "手机号码已存在");
+        if (!user.phone.equals(req.phone) && userService.existPhone(req.phone)) {
+            throw new ConstraintException("手机号码", req.phone, "手机号码已存在");
         }
-        if (!user.email.equals(dto.email) && userService.existEmail(dto.email)) {
-            throw new ConstraintException("邮箱地址", dto.email, "邮箱地址已存在");
+        if (!user.email.equals(req.email) && userService.existEmail(req.email)) {
+            throw new ConstraintException("邮箱地址", req.email, "邮箱地址已存在");
         }
-        BeanUtils.copyProperties(dto, user);
+        BeanUtils.copyProperties(req, user);
         return userService.save(user);
     }
 
@@ -68,17 +63,17 @@ public class SelfService {
      * 用户修改自己的密码
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      */
-    public void updatePassword(UserDetailsImpl userDetails, SelfUpdatePasswordDto dto) {
+    public void updatePassword(UserDetailsImpl userDetails, SelfUpdatePasswordReq req) {
         User user = userService.getOne(userDetails.id);
-        if (!passwordEncoder.matches(dto.oldPassword, user.password)) {
+        if (!passwordEncoder.matches(req.oldPassword, user.password)) {
             throw new ConstraintException("旧密码不对");
         }
-        if (!dto.password.equals(dto.passwordRepeat)) {
+        if (!req.password.equals(req.passwordRepeat)) {
             throw new ConstraintException("新密码与确认密码不一致");
         }
-        user.setPassword(passwordEncoder.encode(dto.password));
+        user.setPassword(passwordEncoder.encode(req.password));
         userService.save(user);
     }
 
@@ -86,11 +81,11 @@ public class SelfService {
      * 用户切换自己的身份
      *
      * @param userDetails 操作用户
-     * @param dto         表单数据
+     * @param req         表单数据
      */
-    public void switchIdentity(UserDetailsImpl userDetails, IdentityDto dto) {
+    public void switchIdentity(UserDetailsImpl userDetails, IdentityReq req) {
         Set<Identity> identities = userDetails.getIdentities();
-        Identity identity = userService.identityFrom(dto);
+        Identity identity = userService.identityFrom(req);
         boolean userHasNoIdentity = true;
         if (identity != null) {
             for (Identity element : identities) {

@@ -5,7 +5,7 @@ import cn.edu.zsc.scaffold.module.system.domain.Job;
 import cn.edu.zsc.scaffold.module.system.domain.JobBuilder;
 import cn.edu.zsc.scaffold.module.system.domain.JobLog;
 import cn.edu.zsc.scaffold.module.system.domain.JobLogBuilder;
-import cn.edu.zsc.scaffold.module.system.dto.JobDto;
+import cn.edu.zsc.scaffold.module.system.req.JobReq;
 import cn.edu.zsc.scaffold.module.system.service.JobService;
 import org.apache.commons.lang3.RandomUtils;
 import org.assertj.core.util.Lists;
@@ -83,14 +83,14 @@ class JobControllerTest extends MockMvcConfigBase {
 
     @Test
     public void create() throws Exception {
-        JobDto dto = new JobDto(job1.name, job1.type, job1.beanName, job1.methodName, job1.methodParams,
+        JobReq req = new JobReq(job1.name, job1.type, job1.beanName, job1.methodName, job1.methodParams,
             job1.cron, job1.remark);
         when(service.create(any())).thenReturn(job1);
         mockMvc.perform(post("/api/rest/job/")
             .with(csrf().asHeader())
             .with(user(userDetails))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
+            .content(objectMapper.writeValueAsString(req))
         )
             .andExpect(status().isOk())
             .andDo(document("job/create"));
@@ -99,14 +99,14 @@ class JobControllerTest extends MockMvcConfigBase {
 
     @Test
     public void update() throws Exception {
-        JobDto dto = new JobDto(job1.name, job1.type, job1.beanName, job1.methodName, job1.methodParams,
+        JobReq req = new JobReq(job1.name, job1.type, job1.beanName, job1.methodName, job1.methodParams,
             job1.cron, job1.remark);
         when(service.update(any(), anyLong())).thenReturn(job1);
         mockMvc.perform(patch("/api/rest/job/{id}", job1.id)
             .with(csrf().asHeader())
             .with(user(userDetails))
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(dto))
+            .content(objectMapper.writeValueAsString(req))
         )
             .andExpect(status().isOk())
             .andDo(document("job/update"));

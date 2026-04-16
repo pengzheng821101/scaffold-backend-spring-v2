@@ -11,9 +11,9 @@ import java.util.Map;
 /**
  * @author pengzheng
  */
-abstract public class BaseCacheService<ENTITY extends BaseEntity, REPO extends BaseRepo<ENTITY, Long>> extends BaseService<ENTITY, Long, REPO> {
+public abstract class BaseCacheService<E extends BaseEntity, R extends BaseRepo<E, Long>> extends BaseService<E, Long, R> {
 
-    protected final Map<Long, ENTITY> map = new HashMap<>();
+    protected final Map<Long, E> map = new HashMap<>();
 
     /**
      * 初始化
@@ -29,7 +29,7 @@ abstract public class BaseCacheService<ENTITY extends BaseEntity, REPO extends B
      *
      * @return Collection<ENTITY> 对象集合
      */
-    public Collection<ENTITY> list() {
+    public Collection<E> list() {
         return map.values();
     }
 
@@ -40,9 +40,9 @@ abstract public class BaseCacheService<ENTITY extends BaseEntity, REPO extends B
      * @return ENTITY
      */
     @Override
-    public ENTITY getOne(Long id) {
+    public E getOne(Long id) {
         if (!map.containsKey(id)) {
-            ENTITY entity = super.getOne(id);
+            E entity = super.getOne(id);
             cache(entity);
         }
         return map.get(id);
@@ -55,8 +55,8 @@ abstract public class BaseCacheService<ENTITY extends BaseEntity, REPO extends B
      * @return 保存后的对象
      */
     @Override
-    public ENTITY save(ENTITY entity) {
-        ENTITY saved = repo.save(entity);
+    public E save(E entity) {
+        E saved = repo.save(entity);
         cache(saved);
         return saved;
     }
@@ -73,7 +73,7 @@ abstract public class BaseCacheService<ENTITY extends BaseEntity, REPO extends B
      *
      * @param entity 添加到缓存的对象
      */
-    protected void cache(ENTITY entity) {
+    protected void cache(E entity) {
         map.put(entity.getId(), entity);
     }
 }

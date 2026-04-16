@@ -11,6 +11,7 @@ public abstract class MessagePayload {
 
     public static class Test extends MessagePayload {
         public String testContent;
+
         public Test(String testContent) {
             this.type = MessageType.测试;
             this.testContent = testContent;
@@ -25,6 +26,15 @@ public abstract class MessagePayload {
             this.type = MessageType.重置密码;
             this.name = name;
             this.time = time;
+        }
+    }
+
+    public static class ValildteCode extends MessagePayload {
+        public String code;
+
+        public ValildteCode(String code) {
+            this.type = MessageType.短信验证码;
+            this.code = code;
         }
     }
 

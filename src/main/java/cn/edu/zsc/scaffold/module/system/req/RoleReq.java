@@ -1,4 +1,4 @@
-package cn.edu.zsc.scaffold.module.system.dto;
+package cn.edu.zsc.scaffold.module.system.req;
 
 import cn.edu.zsc.scaffold.module.system.domain.Authority;
 import cn.edu.zsc.scaffold.module.system.domain.Dept;
@@ -12,14 +12,14 @@ import javax.validation.constraints.NotNull;
 import java.util.Set;
 
 /**
- * 角色Dto
+ * 角色Req
  *
  * @author pengzheng
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class RoleDto {
+public class RoleReq {
 
     /**
      * 名称，只能设置系统自定义角色名称
